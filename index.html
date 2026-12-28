@@ -94,6 +94,13 @@ canvas.measuring{cursor:crosshair}
 }
 
 .switch button{white-space:nowrap;padding-inline:6px}
+#plate-list{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px;margin-top:12px}
+#plate-list button{padding:6px 9px}
+#plate-list select,#quote-scope{min-width:0;border:1px solid #516056;border-radius:7px;background:#202b25;color:white;padding:7px;font:600 13px "Segoe UI",sans-serif}
+#plate-new{color:var(--lime)}
+#plate-delete:disabled{opacity:.35}
+#quote-scope-label:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;margin-top:8px;color:var(--soft)}
+#quote-scope{flex:1}
 #planner h1{margin-top:18px;font-size:22px}
 #planner h2{margin:14px 0 10px;padding-top:12px}
 #planner p{margin:7px 0 12px}
@@ -250,7 +257,7 @@ canvas.pick-face{cursor:crosshair}
 #planner .planner-title h1{margin:0;font-size:20px}
 #quote-open{padding:6px 11px;font-size:13px;color:var(--lime);border-color:#62733b;background:#27341d}
 #quote-open:hover{background:var(--lime);color:#172520}
-#quote{padding:0;width:min(950px,96vw);max-width:96vw;max-height:92dvh;background:#101614}
+#quote{padding:0;width:min(1060px,96vw);max-width:96vw;max-height:92dvh;background:#101614}
 #quote::backdrop{background:#050e0dc9}
 #quote-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:0;padding:12px 16px;background:#18211d}
 #quote-bar strong{margin-right:auto}
@@ -264,8 +271,17 @@ canvas.pick-face{cursor:crosshair}
 .quote-sheet th,.quote-sheet td{padding:10px 6px;border-bottom:1px solid #dce4e1;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .quote-sheet th{background:#20362f;color:white;font-size:12px}
 .quote-sheet th:first-child{width:6%}
-.quote-sheet th:nth-child(2){width:16%}
-.quote-sheet th:nth-child(3){width:23%}
+.quote-sheet th:nth-child(2){width:14%}
+.quote-sheet th:nth-child(3){width:19%}
+.quote-sheet th:nth-child(5){width:11%}
+.quote-sheet input{color-scheme:light;color:#18271e;background:#f5f9ec;border:1px solid #829768;border-radius:6px;font:600 14px "Segoe UI",sans-serif;padding:7px 3px;text-align:center;width:100%}
+.quote-sheet input:focus{outline:2px solid #799400}
+.quote-sheet input:invalid{border-color:#be342c;background:#fff1ef}
+.quote-fee-settings{padding:10px 16px;background:#24342c;color:#e5efd3}
+.quote-fee-settings summary{cursor:pointer}
+.quote-fee-settings .quote-batches{color:inherit;margin-top:8px}
+.quote-batches{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:13px;color:#425b50}
+.quote-batches input{width:86px}
 .quote-sheet th:nth-child(4){width:10%}
 .quote-sheet th:last-child{width:17%}
 .quote-sheet tr:not(.grand)>:nth-child(-n+4){text-align:center}
@@ -283,6 +299,7 @@ canvas.pick-face{cursor:crosshair}
   #print-quote{padding:0;min-width:0;font-size:10pt;print-color-adjust:exact;-webkit-print-color-adjust:exact}
   #print-quote tr{break-inside:avoid}
   #print-quote th{font-size:9pt}
+  #print-quote :is(th,td){padding:7px 3px}
   #print-quote thead{display:table-header-group}
   #print-quote img{width:24mm}
 }
@@ -314,7 +331,20 @@ canvas.pick-face{cursor:crosshair}
   .photo-footer{flex-wrap:wrap;justify-content:end}
   .photo-footer span{width:100%}
 }
-</style>
+
+#process{margin-top:12px}
+#stage.resin #machine{display:none}
+#mask{position:static;display:block;width:100%;height:auto;max-height:240px;object-fit:contain;touch-action:auto;cursor:default;background:#080b0a;border:1px solid var(--line);border-radius:8px;margin:12px 0}
+#exposure{color:var(--lime);font-size:13px}
+.resin-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.resin-fields label{font-size:12px;color:var(--soft)}
+.resin-fields input,.resin-fields select{display:block;width:100%;padding:8px;margin-top:5px;color:white;background:#242d29;border:1px solid var(--line);border-radius:6px}
+.resin-fields input:invalid{border-color:#ff8777}
+#resin-settings p,#resin-slice p{font-size:12px;line-height:1.5}
+#resin-settings h2{margin-top:18px}
+#resin-settings select{grid-column:1/-1}
+#resin-slice button{width:100%}
+#planner #process button{font-size:13px}</style>
 <header><b>q.</b><strong>Quality workspace</strong><span>Tools &nbsp; / &nbsp; 3D Viewer</span><small>Local only</small><button class="primary" id="open">＋ Open file</button></header>
 <main>
   <section id="stage" aria-label="3D viewport">
@@ -419,10 +449,20 @@ canvas.pick-face{cursor:crosshair}
   <aside>
     <div class="modes switch"><button id="inspect" aria-pressed="true">3D Viewer</button><button id="print" aria-pressed="false">Print preview</button></div>
     <section id="planner" hidden>
-      <div class="planner-title"><h1>Bambu Lab P1S</h1><button id="quote-open" type="button">Xuất báo giá</button></div>
-      <p>256 × 256 mm · 0.4 mm nozzle · STL in mm</p>
-      <div id="totals"><div>Total filament<strong id="mass"></strong></div><div>Print time<strong id="time"></strong></div></div>
-      <div id="breakdown"><span>Parts <b id="part-mass"></b></span><span>Support <b id="support-mass"></b></span></div>
+      <div id="plate-list">
+        <select id="plate-select" aria-label="Bàn in"></select>
+        <button id="plate-new" title="Chọn file cho bàn mới">＋ Thêm bàn</button>
+        <button id="plate-delete" title="Xóa bàn hiện tại" aria-label="Xóa bàn hiện tại" disabled>×</button>
+        <input id="plate-files" type="file" accept=".stp,.step,.stl,.3mf" multiple hidden>
+      </div>
+      <label id="quote-scope-label" hidden>Báo giá
+        <select id="quote-scope"><option value="all">Tất cả bàn</option><option value="current">Bàn hiện tại</option></select>
+      </label>
+      <div class="modes switch" id="process"><button id="fdm" aria-pressed="true">FDM</button><button id="resin" aria-pressed="false">Resin · MSLA</button></div>
+      <div class="planner-title"><h1 id="printer-name">Bambu Lab P1S</h1><button id="quote-open" type="button">Xuất báo giá</button></div>
+      <p id="build-volume">256 × 256 mm · 0.4 mm nozzle · STL in mm</p>
+      <div id="totals"><div><span id="mass-label">Total filament</span><strong id="mass"></strong></div><div>Print time<strong id="time"></strong></div></div>
+      <div id="breakdown"><span>Parts <b id="part-mass"></b></span><span><span id="support-label">Support</span> <b id="support-mass"></b></span></div>
       <div id="spool-result" hidden role="status"></div>
       <p id="estimate" role="status"></p>
       <div class="modes" id="steps"><button id="prepare" aria-pressed="true">Prepare</button><button id="preview" aria-pressed="false">Preview</button><button id="configure" aria-pressed="false">Settings</button></div>
@@ -430,6 +470,12 @@ canvas.pick-face{cursor:crosshair}
       <h2>Layer preview</h2>
       <div class="playback"><button id="play">▶ Play</button><input type="range" id="layer" min="1" value="1" aria-label="Layer"></div>
       <div id="height"></div>
+      <div id="resin-slice" hidden>
+        <canvas id="mask" aria-label="Resin slice, top view"></canvas>
+        <div id="exposure"></div>
+        <p>Top view · White = exposed model. Preview only, without support or raft.</p>
+        <button id="save-mask">Save layer PNG</button>
+      </div>
       </div>
       <div id="prepare-panel">
       <div class="part-title"><h2>Plate components</h2><button id="compare-angles" title="Compare support and total mass for six orientations">Compare angles</button></div>
@@ -458,6 +504,8 @@ canvas.pick-face{cursor:crosshair}
       <details><summary>Placement tips</summary><p>Drag a part to move it. Drag empty space to orbit. X and Y locate the part center from the front left. Arrange resets placement. 3D Viewer shows the first file.</p></details>
       </div>
       <div id="settings-panel" hidden>
+      <div id="resin-settings" hidden></div>
+      <div id="fdm-settings">
       <h2>Print settings</h2>
       <div id="settings">
         <label>Material<select id="material"><option>PLA</option><option>PETG</option><option>ABS</option></select></label>
@@ -480,7 +528,7 @@ canvas.pick-face{cursor:crosshair}
         <label>Remaining (g)<input type="number" id="remaining" min="0" step="any" placeholder="Optional"></label>
       </div>
       <p>Estimates include support. Spool entries stay in this tab for each material.</p>
-      <details><summary>Estimate assumptions</summary><p>Approximate mesh volume with 0.42 mm lines and 4 solid layers per side. Estimates use the infill percentage only. The 3MF description records the pattern for reference. Set it in Bambu Studio before slicing. Support uses a 1 mm sampling grid. Time assumes 5 min setup plus extrusion, travel and layer changes. Excludes brim and purge. Check the sliced plate in Bambu Studio before printing.</p></details>
+      <details><summary>Estimate assumptions</summary><p>Approximate mesh volume with 0.42 mm lines and 4 solid layers per side. Estimates use the infill percentage only. The 3MF description records the pattern for reference. Set it in Bambu Studio before slicing. Support uses a 1 mm sampling grid. Time assumes 5 min setup plus extrusion, travel and layer changes. Excludes brim and purge. Check the sliced plate in Bambu Studio before printing.</p></details></div>
       </div>
     </section>
     <button id="drop"><svg width="36" height="36" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.5"><path d="M12 16V3m-5 5 5-5 5 5M3 15v5h18v-5"/></svg><strong>Drop a file anywhere</strong>or click to browse<small>STP &nbsp; STEP &nbsp; STL &nbsp; 3MF</small></button>
@@ -1715,7 +1763,7 @@ self.onmessage=async ({data})=>{
 </script>
 <script id="export-worker" type="text/plain">!function(f){typeof module!='undefined'&&typeof exports=='object'?module.exports=f():typeof define!='undefined'&&define.amd?define(f):(typeof self!='undefined'?self:this).fflate=f()}(function(){var _e={};"use strict";_e.deflate=xt,_e.deflateSync=zt,_e.inflate=St,_e.inflateSync=At,_e.gzip=Tt,_e.compress=Tt,_e.gzipSync=It,_e.compressSync=It,_e.gunzip=Ft,_e.gunzipSync=qt,_e.zlib=jt,_e.zlibSync=Gt,_e.unzlib=Bt,_e.unzlibSync=Ht,_e.gzip=Tt,_e.compress=Tt,_e.decompress=Vt,_e.decompressSync=Yt,_e.strToU8=tn,_e.strFromU8=nn,_e.zip=mn,_e.zipSync=bn,_e.unzip=Sn,_e.unzipSync=An;var t=(typeof module!='undefined'&&typeof exports=='object'?function(_f){"use strict";var e,t,r,n=";var __w=require('worker_threads');__w.parentPort.on('message',function(m){onmessage({data:m})}),postMessage=function(m,t){__w.parentPort.postMessage(m,t)},close=process.exit;self=global";try{e=require("worker_threads"),t=e.Worker,r=e.isMarkedAsUntransferable}catch(e){}_f.default=t?function(e,o,s,a){var u=!1,i=new t(e+n,{eval:!0}).on("error",function(e){return a(e,null)}).on("message",function(e){return a(null,e)}).on("exit",function(e){e&&!u&&a(Error("exited with code "+e),null)});return i.postMessage(s),i.postMessage=function(e,n){r&&n&&(n=n.filter(function(e){return!r(e)})),t.prototype.postMessage.call(i,e,n)},i.terminate=function(){return u=!0,t.prototype.terminate.call(i)},i}:function(e,t,r,n){setImmediate(function(){return n(Error("async operations unsupported - update to Node 12+ (or Node 10-11 with the --experimental-worker CLI flag)"),null)});var o=function(){};return{terminate:o,postMessage:o}};return _f}:function(_f){"use strict";var e={};_f.default=function(r,t,s,a){var n=new Worker(e[t]||(e[t]=URL.createObjectURL(new Blob([r+';addEventListener("error",function(e){e=e.error;postMessage({$e$:[e.message,e.code,e.stack]})})'],{type:"text/javascript"}))));return n.onmessage=function(e){var r=e.data,t=r.$e$;if(t){var s=Error(t[0]);s.code=t[1],s.stack=t[2],a(s,null)}else a(null,r)},n.postMessage(s),n};return _f})({}),n=Uint8Array,r=Uint16Array,e=Int32Array,i=new n([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),o=new n([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),s=new n([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),a=function(t,n){for(var i=new r(31),o=0;o<31;++o)i[o]=n+=1<<t[o-1];var s=new e(i[30]);for(o=1;o<30;++o)for(var a=i[o];a<i[o+1];++a)s[a]=a-i[o]<<5|o;return{b:i,r:s}},u=a(i,2),h=u.b,f=u.r;h[28]=258,f[258]=28;for(var c=a(o,0),l=c.b,p=c.r,v=new r(32768),d=0;d<32768;++d){var g=(43690&d)>>1|(21845&d)<<1;v[d]=((65280&(g=(61680&(g=(52428&g)>>2|(13107&g)<<2))>>4|(3855&g)<<4))>>8|(255&g)<<8)>>1}var y=function(t,n,e){for(var i=t.length,o=0,s=new r(n);o<i;++o)t[o]&&++s[t[o]-1];var a,u=new r(n);for(o=1;o<n;++o)u[o]=u[o-1]+s[o-1]<<1;if(e){a=new r(1<<n);var h=15-n;for(o=0;o<i;++o)if(t[o])for(var f=o<<4|t[o],c=n-t[o],l=u[t[o]-1]++<<c,p=l|(1<<c)-1;l<=p;++l)a[v[l]>>h]=f}else for(a=new r(i),o=0;o<i;++o)t[o]&&(a[o]=v[u[t[o]-1]++]>>15-t[o]);return a},m=new n(288);for(d=0;d<144;++d)m[d]=8;for(d=144;d<256;++d)m[d]=9;for(d=256;d<280;++d)m[d]=7;for(d=280;d<288;++d)m[d]=8;var b=new n(32);for(d=0;d<32;++d)b[d]=5;var w=y(m,9,0),x=y(m,9,1),z=y(b,5,0),k=y(b,5,1),M=function(t){for(var n=t[0],r=1;r<t.length;++r)t[r]>n&&(n=t[r]);return n},S=function(t,n,r){var e=n/8|0;return(t[e]|t[e+1]<<8)>>(7&n)&r},A=function(t,n){var r=n/8|0;return(t[r]|t[r+1]<<8|t[r+2]<<16)>>(7&n)},D=function(t){return(t+7)/8|0},C=function(t,r,e){return(null==r||r<0)&&(r=0),(null==e||e>t.length)&&(e=t.length),new n(t.subarray(r,e))};_e.FlateErrorCode={UnexpectedEOF:0,InvalidBlockType:1,InvalidLengthLiteral:2,InvalidDistance:3,StreamFinished:4,NoStreamHandler:5,InvalidHeader:6,NoCallback:7,InvalidUTF8:8,InvalidExtraField:9,InvalidDate:10,FilenameTooLong:11,StreamFinishing:12,InvalidZipData:13,UnknownCompressionMethod:14,CommentTooLong:15};var T=["unexpected EOF","invalid block type","invalid length/literal","invalid distance","stream finished","no stream handler",,"no callback","invalid UTF-8 data","invalid extra field","date not in range 1980-2099","filename too long","stream finishing","invalid zip data","comment too long"],I=function(t,n,r){var e=Error(n||T[t]);if(e.code=t,Error.captureStackTrace&&Error.captureStackTrace(e,I),!r)throw e;return e},U=function(t,r,e,a){var u=t.length,f=a?a.length:0,c=8*u,p=!e,v=r.i,d=p||2!=v,g=r.f||0,m=r.p||0,b=r.b||0,w=r.l,z=r.d,T=r.m,U=r.n;if(!u||g&&!w)return p?new n(0):e.subarray(0,r.b||0);p&&(e=new n(3*u));var O=function(t){var r=e.length;if(t>r){var i=new n(Math.max(2*r,t));i.set(e),e=i}};do{if(!w){g=S(t,m,1);var F=S(t,m+1,3);if(m+=3,!F){var q=t[(V=D(m)+4)-4]|t[V-3]<<8,E=V+q;if(E>u){v&&I(0);break}d&&O(b+q),e.set(t.subarray(V,Math.min(E,V+e.length-b)),b),r.b=b+=q,r.p=m=8*E,r.f=g;continue}if(1==F)w=x,z=k,T=9,U=5;else if(2==F){var Z=S(t,m,31)+257,j=S(t,m+10,15)+4,G=Z+S(t,m+5,31)+1;m+=14;for(var $=new n(G),L=new n(19),B=0;B<j;++B)L[s[B]]=S(t,m+3*B,7);m+=3*j;var H=M(L),N=(1<<H)-1,P=y(L,H,1);for(B=0;B<G;){var V,Y=P[S(t,m,N)];if(m+=15&Y,(V=Y>>4)<16)$[B++]=V;else{var J=0,K=0;for(16==V?(K=3+S(t,m,3),m+=2,J=$[B-1]):17==V?(K=3+S(t,m,7),m+=3):18==V&&(K=11+S(t,m,127),m+=7);K--;)$[B++]=J}}var Q=$.subarray(0,Z),R=$.subarray(Z);T=M(Q),U=M(R),w=y(Q,T,1),z=y(R,U,1)}else I(1);if(m>c){v&&I(0);break}}d&&O(b+131072);for(var W=(1<<T)-1,X=(1<<U)-1,_=m;;_=m){var tt=(J=w[A(t,m)&W])>>4;if((m+=15&J)>c){v&&I(0);break}if(J||I(2),tt<256)e[b++]=tt;else{if(256==tt){_=m,w=null;break}var nt=tt-254;tt>264&&(nt=S(t,m,(1<<(it=i[B=tt-257]))-1)+h[B],m+=it);var rt=z[A(t,m)&X],et=rt>>4;if(rt||I(3),m+=15&rt,R=l[et],et>3){var it=o[et];R+=A(t,m)&(1<<it)-1,m+=it}if(m>c){v&&I(0);break}d&&O(b+131072);var ot=b+nt;if(b<R){var st=f-R,at=Math.min(R,ot);for(st+b<0&&I(3);b<at;++b)e[b]=a[st+b]}for(;b<ot;++b)e[b]=e[b-R]}}r.l=w,r.p=_,r.b=b,r.f=g,w&&(g=1,r.m=T,r.d=z,r.n=U)}while(!g&&(d||b<e.length));return b!=e.length&&p?C(e,0,b):e.subarray(0,b)},O=function(t,n,r){var e=n/8|0;t[e]|=r<<=7&n,t[e+1]|=r>>8},F=function(t,n,r){var e=n/8|0;t[e]|=r<<=7&n,t[e+1]|=r>>8,t[e+2]|=r>>16},q=function(t,e){for(var i=[],o=0;o<t.length;++o)t[o]&&i.push({s:o,f:t[o]});var s=i.length,a=i.slice();if(s<=1){var u=s&&i[0].s,h=new n(u+1);return h[u]=1,{t:h,l:1}}i.sort(function(t,n){return t.f-n.f}),i.push({s:-1,f:25001});var f=i[0],c=i[1],l=0,p=1,v=2;for(i[0]={s:-1,f:f.f+c.f,l:f,r:c};p!=s-1;)f=i[i[l].f<i[v].f?l++:v++],c=i[l!=p&&i[l].f<i[v].f?l++:v++],i[p++]={s:-1,f:f.f+c.f,l:f,r:c};var d=a[0].s;for(o=1;o<s;++o)a[o].s>d&&(d=a[o].s);var g=new r(d+1),y=E(i[p-1],g,0);if(y>e){o=0;var m=0,b=y-e,w=1<<b;for(a.sort(function(t,n){return g[n.s]-g[t.s]||t.f-n.f});o<s;++o){var x=a[o].s;if(!(g[x]>e))break;m+=w-(1<<y-g[x]),g[x]=e}for(m>>=b;m>0;){var z=a[o].s;g[z]<e?m-=1<<e-g[z]++-1:++o}for(;o>=0&&m;--o){var k=a[o].s;g[k]==e&&(--g[k],++m)}y=e}return{t:new n(g),l:y}},E=function(t,n,r){return-1==t.s?Math.max(E(t.l,n,r+1),E(t.r,n,r+1)):n[t.s]=r},Z=function(t){for(var n=t.length;n&&!t[--n];);for(var e=new r(++n),i=0,o=t[0],s=1,a=function(t){e[i++]=t},u=1;u<=n;++u)if(t[u]==o&&u!=n)++s;else{if(!o&&s>2){for(;s>138;s-=138)a(32754);s>2&&(a(s>10?s-11<<5|28690:s-3<<5|12305),s=0)}else if(s>3){for(a(o),--s;s>6;s-=6)a(8304);s>2&&(a(s-3<<5|8208),s=0)}for(;s--;)a(o);s=1,o=t[u]}return{c:e.subarray(0,i),n:n}},j=function(t,n){for(var r=0,e=0;e<n.length;++e)r+=t[e]*n[e];return r},G=function(t,n,r){var e=r.length,i=D(n+2);t[i]=e,t[i+1]=e>>8,t[i+2]=255^t[i],t[i+3]=255^t[i+1];for(var o=0;o<e;++o)t[i+o+4]=r[o];return 8*(i+4+e)},$=function(t,n,e,a,u,h,f,c,l,p,v){O(n,v++,e),++u[256];for(var d=q(u,15),g=d.t,x=d.l,k=q(h,15),M=k.t,S=k.l,A=Z(g),D=A.c,C=A.n,T=Z(M),I=T.c,U=T.n,E=new r(19),$=0;$<D.length;++$)++E[31&D[$]];for($=0;$<I.length;++$)++E[31&I[$]];for(var L=q(E,7),B=L.t,H=L.l,N=19;N>4&&!B[s[N-1]];--N);var P,V,Y,J,K=p+5<<3,Q=j(u,m)+j(h,b)+f,R=j(u,g)+j(h,M)+f+14+3*N+j(E,B)+2*E[16]+3*E[17]+7*E[18];if(l>=0&&K<=Q&&K<=R)return G(n,v,t.subarray(l,l+p));if(O(n,v,1+(R<Q)),v+=2,R<Q){P=y(g,x,0),V=g,Y=y(M,S,0),J=M;var W=y(B,H,0);for(O(n,v,C-257),O(n,v+5,U-1),O(n,v+10,N-4),v+=14,$=0;$<N;++$)O(n,v+3*$,B[s[$]]);v+=3*N;for(var X=[D,I],_=0;_<2;++_){var tt=X[_];for($=0;$<tt.length;++$)O(n,v,W[rt=31&tt[$]]),v+=B[rt],rt>15&&(O(n,v,tt[$]>>5&127),v+=tt[$]>>12)}}else P=w,V=m,Y=z,J=b;for($=0;$<c;++$){var nt=a[$];if(nt>255){var rt;F(n,v,P[257+(rt=nt>>18&31)]),v+=V[rt+257],rt>7&&(O(n,v,nt>>23&31),v+=i[rt]);var et=31&nt;F(n,v,Y[et]),v+=J[et],et>3&&(F(n,v,nt>>5&8191),v+=o[et])}else F(n,v,P[nt]),v+=V[nt]}return F(n,v,P[256]),v+V[256]},L=new e([65540,131080,131088,131104,262176,1048704,1048832,2114560,2117632]),B=new n(0),H=function(t,s,a,u,h,c){var l=null==c.z?t.length:c.z,v=new n(u+l+5*(1+Math.ceil(l/7e3))+h),d=v.subarray(u,v.length-h),g=c.l,y=7&(c.r||0),m=c.w||0;if(s){y&&(d[0]=c.r>>3);for(var b=L[s-1],w=b>>13,x=8191&b,z=(1<<a)-1,k=c.p||new r(32768),M=c.h||new r(z+1),S=Math.ceil(a/3),A=2*S,T=function(n){return(t[n]^t[n+1]<<S^t[n+2]<<A)&z},I=new e(25e3),U=new r(288),O=new r(32),F=0,q=0,E=c.i||0,Z=0,j=m;E+2<l;++E){var B=T(E),H=32767&E,N=M[B];if(k[H]=N,M[B]=H,m<=E){var P=l-E;if((F>7e3||Z>24576)&&(P>423||!g)){y=$(t,d,0,I,U,O,q,Z,j,E-j,y),Z=F=q=0,j=E;for(var V=0;V<286;++V)U[V]=0;for(V=0;V<30;++V)O[V]=0}var Y=2,J=0,K=x,Q=H-N&32767;if(P>2&&B==T(E-Q))for(var R=Math.min(w,P)-1,W=Math.min(32767,E),X=Math.min(258,P);Q<=W&&--K&&H!=N;){if(t[E+Y]==t[E+Y-Q]){for(var _=0;_<X&&t[E+_]==t[E+_-Q];++_);if(_>Y){if(Y=_,J=Q,_>R)break;var tt=Math.min(Q,_-2),nt=0;for(V=0;V<tt;++V){var rt=E-Q+V&32767,et=rt-k[rt]&32767;et>nt&&(nt=et,N=rt)}}}Q+=(H=N)-(N=k[H])&32767}if(J){I[Z++]=268435456|f[Y]<<18|p[J];var it=31&f[Y],ot=31&p[J];q+=i[it]+o[ot],++U[257+it],++O[ot],m=E+Y,++F}else I[Z++]=t[E],++U[t[E]]}}for(E=Math.max(E,m);E<l;++E)I[Z++]=t[E],++U[t[E]];y=$(t,d,g,I,U,O,q,Z,j,E-j,y),g||(c.r=7&y|d[y/8|0]<<3,y-=7,c.h=M,c.p=k,c.i=E)}else{var st=Math.max(l,m+g);for(E=m;E<st;E+=65535){var at=E+65535;at>=l&&(d[y/8|0]=g,at=l),y=G(d,y+1,t.subarray(E,at))}c.i=l}return C(v,0,u+D(y)+h)},N=function(){for(var t=new Int32Array(256),n=0;n<256;++n){for(var r=n,e=9;--e;)r=(1&r&&-306674912)^r>>>1;t[n]=r}return t}(),P=function(){var t=-1;return{p:function(n){for(var r=t,e=0;e<n.length;++e)r=N[255&r^n[e]]^r>>>8;t=r},d:function(){return~t}}},V=function(){var t=1,n=0;return{p:function(r){for(var e=t,i=n,o=0|r.length,s=0;s!=o;){for(var a=Math.min(s+2655,o);s<a;++s)i+=e+=r[s];e=(65535&e)+15*(e>>16),i=(65535&i)+15*(i>>16)}t=e,n=i},d:function(){return(255&(t%=65521))<<24|(65280&t)<<8|(255&(n%=65521))<<8|n>>8}}},Y=function(t,r,e,i,o){if(!o&&(o={l:1},r.dictionary)){var s=r.dictionary.subarray(-32768),a=new n(s.length+t.length);a.set(s),a.set(t,s.length),t=a,o.w=s.length}return H(t,null==r.level?6:r.level,null==r.mem?o.l?Math.ceil(1.5*Math.max(8,Math.min(13,Math.log(t.length)))):20:12+r.mem,e,i,o)},J=function(t,n){var r={};for(var e in t)r[e]=t[e];for(var e in n)r[e]=n[e];return r},K=function(t,n,r){for(var e=t(),i=""+t,o=i.slice(i.indexOf("[")+1,i.lastIndexOf("]")).replace(/\s+/g,"").split(","),s=0;s<e.length;++s){var a=e[s],u=o[s];if("function"==typeof a){n+=";"+u+"=";var h=""+a;if(a.prototype)if(-1!=h.indexOf("[native code]")){var f=h.indexOf(" ",8)+1;n+=h.slice(f,h.indexOf("(",f))}else for(var c in n+=h,a.prototype)n+=";"+u+".prototype."+c+"="+a.prototype[c];else n+=h}else r[u]=a}return n},Q=[],R=function(n,r,e,i,o){if(!Q[i]){for(var s="",a={},u=0;u<n.length;++u)s=K(n[u],s,a);Q[i]={c:s,e:a}}var h=J({},Q[i].e);return(0,t.default)(Q[i].c+";$x$="+e+";onmessage=function(e){for(var k in e.data)self[k]=e.data[k];"+r+"}",i,h,o)},W=function(){return[n,r,e,i,o,s,h,l,x,k,v,T,y,M,S,A,D,C,I,U,At,et,it]},X=function(){return[n,r,e,i,o,s,f,p,w,m,z,b,v,L,B,y,O,F,q,E,Z,j,G,$,D,C,H,Y,zt,et]},_=function(){return[lt,dt,ft,P,N]},tt=function(){return[pt,vt]},nt=function(){return[gt,ft,V]},rt=function(){return[yt]},et=function(t){return postMessage(t,[t.buffer])},it=function(t){return t&&{out:t.size&&new n(t.size),dictionary:t.dictionary}},ot=function(t,n,r,e,i,o){var s=R(r,"onmessage=$x$",e,i,function(t,n){s.terminate(),o(t,n)});return s.postMessage([t,n],n.consume?[t.buffer]:[]),function(){s.terminate()}},st=function(t,n,r,e,i,o,s){var a=0,u=R(t,"var s;onmessage=function(e){var m=e.data;Array.isArray(m)?m[0]?(s.push(m[0],m[1]),postMessage([m[0].length])):s.flush(m[1]):(s=$x$(m)).ondata=function(d,f){postMessage([d,f],[d.buffer])}}",e,i,function(t,r){n.ondata||I(5),t?(u.terminate(),n.ondata(t,null,null)):Array.isArray(r)?1==r.length?(n.queuedSize-=r[0],n.ondrain&&n.ondrain(r[0]),3!=a||n.queuedSize||u.terminate()):(r[1]&&(a|=2),n.ondata(t,r[0],r[1])):s(r)});u.postMessage(r),n.queuedSize=0,n.push=function(t,r){n.ondata||I(5),a&&n.ondata(I(4,0,1),null,null),n.queuedSize+=t.length,r&&(a|=1),u.postMessage([t,r],"[object ArrayBuffer]"==Object.prototype.toString.call(t.buffer)?[t.buffer]:[])},n.terminate=function(){u.terminate()},o&&(n.flush=function(t){u.postMessage([0,t])})},at=function(t,n){return t[n]|t[n+1]<<8},ut=function(t,n){return(t[n]|t[n+1]<<8|t[n+2]<<16|t[n+3]<<24)>>>0},ht=function(t,n){return ut(t,n)+4294967296*ut(t,n+4)},ft=function(t,n,r){for(;r;++n)t[n]=r,r>>>=8},ct=function(t,n,r){for(;r;++n)r-=t[n]=r%256,r/=256},lt=function(t,n){var r=n.filename;if(t[0]=31,t[1]=139,t[2]=8,t[8]=n.level<2?4:9==n.level?2:0,t[9]=3,0!=n.mtime&&ft(t,4,Math.floor(new Date(n.mtime||Date.now())/1e3)),r){t[3]=8;for(var e=0;e<=r.length;++e)t[e+10]=r.charCodeAt(e)}},pt=function(t){31==t[0]&&139==t[1]&&8==t[2]||I(6,"invalid gzip data");var n=t[3],r=10;4&n&&(r+=2+(t[10]|t[11]<<8));for(var e=(n>>3&1)+(n>>4&1);e>0;e-=!t[r++]);return r+(2&n)},vt=function(t){var n=t.length;return(t[n-4]|t[n-3]<<8|t[n-2]<<16|t[n-1]<<24)>>>0},dt=function(t){return 10+(t.filename?t.filename.length+1:0)},gt=function(t,n){var r=n.level,e=0==r?0:r<6?1:9==r?3:2;if(t[0]=120,t[1]=e<<6|(n.dictionary&&32),t[1]|=31-(t[0]<<8|t[1])%31,n.dictionary){var i=V();i.p(n.dictionary),ft(t,2,i.d())}},yt=function(t,n){return(8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31)&&I(6,"invalid zlib data"),(t[1]>>5&1)==+!n&&I(6,"invalid zlib data: "+(32&t[1]?"need":"unexpected")+" dictionary"),2+(t[1]>>3&4)};function mt(t,n){return"function"==typeof t&&(n=t,t={}),this.ondata=n,t}var bt=function(){function t(t,r){if("function"==typeof t&&(r=t,t={}),this.ondata=r,this.o=t||{},this.s={l:0,z:0},this.b=new n(98304),this.o.dictionary){var e=this.o.dictionary.subarray(-32768);this.b.set(e),this.s.z=this.s.w=e.length}}return t.prototype.p=function(t,n){this.ondata(Y(t,this.o,0,0,this.s),n)},t.prototype.push=function(t,r){this.ondata||I(5),this.s.l&&I(4);var e=t.length+this.s.z;if(e>this.b.length){if(e>2*this.b.length-32768){var i=new n(-32768&e);i.set(this.b.subarray(0,this.s.z)),this.b=i}var o=this.b.length-this.s.z;this.b.set(t.subarray(0,o),this.s.z),this.s.z=this.b.length,this.p(this.b,!1),this.b.set(this.b.subarray(-32768)),this.b.set(t.subarray(o),32768),this.s.z=t.length-o+32768,this.s.i=32766,this.s.w=32768}else this.b.set(t,this.s.z),this.s.z+=t.length;this.s.l=1&r,(this.s.z>this.s.w+8191||r)&&(this.p(this.b,r||!1),this.s.w=this.s.i,this.s.i-=2),r&&(this.s=this.o={l:1},this.b=B)},t.prototype.flush=function(t){if(this.ondata||I(5),this.s.l&&I(4),this.p(this.b,!1),this.s.w=this.s.i,this.s.i-=2,t){var r=new n(6);r[0]=this.s.r>>3;var e=G(r,1+(7&this.s.r),B);this.s.r=0,this.ondata(r.subarray(0,e>>3),!1)}},t}();_e.Deflate=bt;var wt=function(){return function(t,n){st([X,function(){return[bt]}],this,mt.call(this,t,n),function(t){return new bt(t)},6,1)}}();function xt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[X],function(t){return et(zt(t.data[0],t.data[1]))},0,r)}function zt(t,n){return Y(t,n||{},0,0)}_e.AsyncDeflate=wt;var kt=function(){function t(t,r){"function"==typeof t&&(r=t,t={}),this.ondata=r;var e=t&&t.dictionary&&t.dictionary.subarray(-32768);this.s={i:0,b:e?e.length:0},this.o=new n(32768),this.p=new n(0),e&&this.o.set(e)}return t.prototype.e=function(t){if(this.ondata||I(5),this.d&&I(4),this.p.length){if(t.length){var r=new n(this.p.length+t.length);r.set(this.p),r.set(t,this.p.length),this.p=r}}else this.p=t},t.prototype.c=function(t){this.s.i=+(this.d=t||!1);var r=this.s.b,e=U(this.p,this.s,this.o);if(this.ondata(C(e,r,this.s.b),this.d),this.o=new n(e.buffer,e.byteOffset),this.s.b>262144){var i=this.o.subarray(this.s.b-32768,this.s.b);this.o.length>1048575&&(this.o=new n(524288)),this.o.set(i),this.s.b=32768}this.p=C(this.p,this.s.p/8|0),this.s.p&=7},t.prototype.push=function(t,n){this.e(t),this.c(n)},t}();_e.Inflate=kt;var Mt=function(){return function(t,n){st([W,function(){return[kt]}],this,mt.call(this,t,n),function(t){return new kt(t)},7,0)}}();function St(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[W],function(t){return et(At(t.data[0],it(t.data[1])))},1,r)}function At(t,n){return U(t,{i:2},n&&n.out,n&&n.dictionary)}_e.AsyncInflate=Mt;var Dt=function(){function t(t,n){this.c=P(),this.l=0,this.v=1,bt.call(this,t,n)}return t.prototype.push=function(t,n){this.c.p(t),this.l+=t.length,bt.prototype.push.call(this,t,n)},t.prototype.p=function(t,n){var r=Y(t,this.o,this.v&&dt(this.o),n&&8,this.s);this.v&&(lt(r,this.o),this.v=0),n&&(ft(r,r.length-8,this.c.d()),ft(r,r.length-4,this.l)),this.ondata(r,n)},t.prototype.flush=function(t){bt.prototype.flush.call(this,t)},t}();_e.Gzip=Dt,_e.Compress=Dt;var Ct=function(){return function(t,n){st([X,_,function(){return[bt,Dt]}],this,mt.call(this,t,n),function(t){return new Dt(t)},8,1)}}();function Tt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[X,_,function(){return[It]}],function(t){return et(It(t.data[0],t.data[1]))},2,r)}function It(t,n){n||(n={});var r=P(),e=t.length;r.p(t);var i=Y(t,n,dt(n),8),o=i.length;return lt(i,n),ft(i,o-8,r.d()),ft(i,o-4,e),i}_e.AsyncGzip=Ct,_e.AsyncCompress=Ct;var Ut=function(){function t(t,n){this.v=1,this.r=0,kt.call(this,t,n)}return t.prototype.push=function(t,r){for(;;){if(kt.prototype.e.call(this,t),this.r+=t.length,this.v){var e=this.p.subarray(this.v-1),i=e.length>3?pt(e):4;if(i>e.length){if(!r)return}else this.v>1&&this.onmember&&this.onmember(this.r-e.length);this.p=e.subarray(i),this.v=0}if(kt.prototype.c.call(this,0),!this.s.f||this.s.l)break;this.v=D(this.s.p)+9,this.s={i:0},this.o=new n(0),t=new n(0)}r&&kt.prototype.c.call(this,r)},t}();_e.Gunzip=Ut;var Ot=function(){return function(t,n){var r=this;st([W,tt,function(){return[kt,Ut]}],this,mt.call(this,t,n),function(t){var n=new Ut(t);return n.onmember=function(t){return postMessage(t)},n},9,0,function(t){return r.onmember&&r.onmember(t)})}}();function Ft(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[W,tt,function(){return[qt]}],function(t){return et(qt(t.data[0],t.data[1]))},3,r)}function qt(t,r){var e=pt(t),i=t.length-e-8,o=vt(t);return(i<0||o>1032*i)&&I(6,"invalid gzip data"),U(t.subarray(e,-8),{i:2},r&&r.out||new n(o),r&&r.dictionary)}_e.AsyncGunzip=Ot;var Et=function(){function t(t,n){this.c=V(),this.v=1,bt.call(this,t,n)}return t.prototype.push=function(t,n){this.c.p(t),bt.prototype.push.call(this,t,n)},t.prototype.p=function(t,n){var r=Y(t,this.o,this.v&&(this.o.dictionary?6:2),n&&4,this.s);this.v&&(gt(r,this.o),this.v=0),n&&ft(r,r.length-4,this.c.d()),this.ondata(r,n)},t.prototype.flush=function(t){bt.prototype.flush.call(this,t)},t}();_e.Zlib=Et;var Zt=function(){return function(t,n){st([X,nt,function(){return[bt,Et]}],this,mt.call(this,t,n),function(t){return new Et(t)},10,1)}}();function jt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[X,nt,function(){return[Gt]}],function(t){return et(Gt(t.data[0],t.data[1]))},4,r)}function Gt(t,n){n||(n={});var r=V();r.p(t);var e=Y(t,n,n.dictionary?6:2,4);return gt(e,n),ft(e,e.length-4,r.d()),e}_e.AsyncZlib=Zt;var $t=function(){function t(t,n){kt.call(this,t,n),this.v=t&&t.dictionary?2:1}return t.prototype.push=function(t,n){if(kt.prototype.e.call(this,t),this.v){if(this.p.length<6&&!n)return;this.p=this.p.subarray(yt(this.p,this.v-1)),this.v=0}n&&(this.p.length<4&&I(6,"invalid zlib data"),this.p=this.p.subarray(0,-4)),kt.prototype.c.call(this,n)},t}();_e.Unzlib=$t;var Lt=function(){return function(t,n){st([W,rt,function(){return[kt,$t]}],this,mt.call(this,t,n),function(t){return new $t(t)},11,0)}}();function Bt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),ot(t,n,[W,rt,function(){return[Ht]}],function(t){return et(Ht(t.data[0],it(t.data[1])))},5,r)}function Ht(t,n){return U(t.subarray(yt(t,n&&n.dictionary),-4),{i:2},n&&n.out,n&&n.dictionary)}_e.AsyncUnzlib=Lt;var Nt=function(){function t(t,n){this.o=mt.call(this,t,n)||{},this.G=Ut,this.I=kt,this.Z=$t}return t.prototype.i=function(){var t=this;this.s.ondata=function(n,r){t.ondata(n,r)}},t.prototype.push=function(t,r){if(this.ondata||I(5),this.s)this.s.push(t,r);else{if(this.p&&this.p.length){var e=new n(this.p.length+t.length);e.set(this.p),e.set(t,this.p.length),this.p=e}else this.p=t;(this.p.length>2||r)&&(this.s=31==this.p[0]&&139==this.p[1]&&8==this.p[2]?new this.G(this.o):8!=(15&this.p[0])||this.p[0]>>4>7||(this.p[0]<<8|this.p[1])%31?new this.I(this.o):new this.Z(this.o),this.i(),this.s.push(this.p,r),this.p=null)}},t}();_e.Decompress=Nt;var Pt=function(){function t(t,n){Nt.call(this,t,n),this.queuedSize=0,this.G=Ot,this.I=Mt,this.Z=Lt}return t.prototype.i=function(){var t=this;this.s.ondata=function(n,r,e){t.ondata(n,r,e)},this.s.ondrain=function(n){t.queuedSize-=n,t.ondrain&&t.ondrain(n)}},t.prototype.push=function(t,n){this.queuedSize+=t.length,Nt.prototype.push.call(this,t,n)},t}();function Vt(t,n,r){return r||(r=n,n={}),"function"!=typeof r&&I(7),31==t[0]&&139==t[1]&&8==t[2]?Ft(t,n,r):8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31?St(t,n,r):Bt(t,n,r)}function Yt(t,n){return 31==t[0]&&139==t[1]&&8==t[2]?qt(t,n):8!=(15&t[0])||t[0]>>4>7||(t[0]<<8|t[1])%31?At(t,n):Ht(t,n)}_e.AsyncDecompress=Pt;var Jt=function(t,r,e,i){for(var o in t){var s=t[o],a=r+o,u=i;Array.isArray(s)&&(u=J(i,s[1]),s=s[0]),ArrayBuffer.isView(s)?e[a]=[s,u]:(e[a+="/"]=[new n(0),u],Jt(s,a,e,i))}},Kt="undefined"!=typeof TextEncoder&&new TextEncoder,Qt="undefined"!=typeof TextDecoder&&new TextDecoder,Rt=0;try{Qt.decode(B,{stream:!0}),Rt=1}catch(t){}var Wt=function(t){for(var n="",r=0;;){var e=t[r++],i=(e>127)+(e>223)+(e>239);if(r+i>t.length)return{s:n,r:C(t,r-1)};i?3==i?(e=((15&e)<<18|(63&t[r++])<<12|(63&t[r++])<<6|63&t[r++])-65536,n+=String.fromCharCode(55296|e>>10,56320|1023&e)):n+=String.fromCharCode(1&i?(31&e)<<6|63&t[r++]:(15&e)<<12|(63&t[r++])<<6|63&t[r++]):n+=String.fromCharCode(e)}},Xt=function(){function t(t){this.ondata=t,Rt?this.t=new TextDecoder:this.p=B}return t.prototype.push=function(t,r){if(this.ondata||I(5),r=!!r,this.t)return this.ondata(this.t.decode(t,{stream:!0}),r),void(r&&(this.t.decode().length&&I(8),this.t=null));this.p||I(4);var e=new n(this.p.length+t.length);e.set(this.p),e.set(t,this.p.length);var i=Wt(e),o=i.s,s=i.r;r?(s.length&&I(8),this.p=null):this.p=s,this.ondata(o,r)},t}();_e.DecodeUTF8=Xt;var _t=function(){function t(t){this.ondata=t,this.p=""}return t.prototype.push=function(t,n){if(this.ondata||I(5),this.d&&I(4),(t=this.p+t)&&!n){var r=t.length-(55296==(64512&t.charCodeAt(t.length-1)));this.p=t.slice(r),t=t.slice(0,r)}this.ondata(tn(t),this.d=n||!1)},t}();function tn(t,r){if(r){for(var e=new n(t.length),i=0;i<t.length;++i)e[i]=t.charCodeAt(i);return e}if(Kt)return Kt.encode(t);var o=t.length,s=new n(t.length+(t.length>>1)),a=0,u=function(t){s[a++]=t};for(i=0;i<o;++i){if(a+5>s.length){var h=new n(a+8+(o-i<<1));h.set(s),s=h}var f=t.charCodeAt(i);f<128||r?u(f):f<2048?(u(192|f>>6),u(128|63&f)):f>55295&&f<57344?(u(240|(f=65536+((1023&f)<<10)|1023&t.charCodeAt(++i))>>18),u(128|f>>12&63),u(128|f>>6&63),u(128|63&f)):(u(224|f>>12),u(128|f>>6&63),u(128|63&f))}return C(s,0,a)}function nn(t,n){if(n){for(var r="",e=0;e<t.length;e+=16384)r+=String.fromCharCode.apply(null,t.subarray(e,e+16384));return r}if(Qt)return Qt.decode(t);var i=Wt(t),o=i.s;return(r=i.r).length&&I(8),o}_e.EncodeUTF8=_t;var rn=function(t){return 1==t?3:t<6?2:9==t?1:0},en=function(t,n){return n+30+at(t,n+26)+at(t,n+28)},on=function(t,n,r){return n?nn(t):r?r(t):nn(t,!0)},sn=function(t){return new Date(1980+(t>>25),(t>>21&15)-1,t>>16&31,t>>11&31,t>>5&63,(31&t)<<1)},an=function(t,n,r){var e=at(t,n+28),i=at(t,n+30),o=on(t.subarray(n+46,n+46+e),2048&at(t,n+8),r),s=n+46+e,a=un(t,s,i,ut(t,n+20),ut(t,n+24),ut(t,n+42)),u=a[0],h=a[1],f=a[2];return[at(t,n+10),sn(ut(t,n+12)),u,h,o,s+i+at(t,n+32),ut(t,n+38),f]},un=function(t,n,r,e,i,o){var s=4294967295==e,a=4294967295==i,u=4294967295==o,h=n+r;if(s+a+u)for(;n+4<h;n+=4+at(t,n+2))if(1==at(t,n))return[s?ht(t,n+4+8*a):e,a?ht(t,n+4):i,u?ht(t,n+4+8*(a+s)):o,1];return[e,i,o,0]},hn=function(t){var n=0;if(t)for(var r in t)n+=t[r].length+4;return n>65535&&I(9),n},fn=function(t,n,r){return Math.max(t,n,r)>4294967295?r<0?20:28:0},cn=function(t,r,e,i,o,s,a,u){var h=i.length,f=u&&u.length,c=e.extra,l=e.size;c&&c[1]&&I(9),ft(t,r,a>=0?33639248:67324752),r+=4,a>=0&&(t[r++]=20,t[r++]=e.os),t[r]=20,r+=2,t[r++]=e.flag<<1|(s<0&&8),t[r++]=o&&8,t[r++]=e.compression,t[r++]=e.compression>>8;var p=new Date(null==e.mtime?Date.now():e.mtime),v=p.getFullYear()-1980;if((v<0||v>119)&&I(10),ft(t,r,v<<25|p.getMonth()+1<<21|p.getDate()<<16|p.getHours()<<11|p.getMinutes()<<5|p.getSeconds()>>1),r+=4,s>=0){var d=fn(l,s,a);if(d){var g=new n(d-4);c=J(c||{},{1:g}),ct(g,0,l),ct(g,8,s),a>=0&&(ct(g,16,a),a=4294967295),l=s=4294967295}ft(t,r,e.crc),ft(t,r+4,s),ft(t,r+8,l)}for(var y in ft(t,r+12,h),ft(t,r+14,hn(c)),r+=16,a>=0&&(ft(t,r,f),ft(t,r+6,e.attrs),ft(t,r+10,a),r+=14),t.set(i,r),r+=h,c){var m=c[y],b=m.length;ft(t,r,+y),ft(t,r+2,b),t.set(m,r+4),r+=4+b}return f&&(t.set(u,r),r+=f),r},ln=function(t,n){return t>65535||n>4294967295?98:22},pn=function(t,n,r,e,i,o){(e>65535||o>4294967295)&&(ft(t,n,101075792),t[n+4]=44,t[n+12]=t[n+14]=45,ct(t,n+24,e),ct(t,n+32,e),ct(t,n+40,i),ct(t,n+48,o),ft(t,n+56,117853008),ct(t,n+64,n+r),t[n+72]=1,e=65535,i=o=4294967295,n+=76),ft(t,n,101010256),ft(t,n+8,e),ft(t,n+10,e),ft(t,n+12,i),ft(t,n+16,o)},vn=function(){function t(t){this.filename=t,this.c=P(),this.size=0,this.compression=0}return t.prototype.process=function(t,n){this.ondata(null,t,n)},t.prototype.push=function(t,n){this.ondata||I(5),this.c.p(t),this.size+=t.length,n&&(this.crc=this.c.d()),this.process(t,n||!1)},t}();_e.ZipPassThrough=vn;var dn=function(){function t(t,n){var r=this;n||(n={}),vn.call(this,t),this.d=new bt(n,function(t,n){r.ondata(null,t,n)}),this.compression=8,this.flag=rn(n.level)}return t.prototype.process=function(t,n){try{this.d.push(t,n)}catch(t){this.ondata(t,null,null)}},t.prototype.push=function(t,n){vn.prototype.push.call(this,t,n)},t}();_e.ZipDeflate=dn;var gn=function(){function t(t,n){var r=this;n||(n={}),vn.call(this,t),this.d=new wt(n,function(t,n,e){r.ondata(t,n,e)}),this.compression=8,this.flag=rn(n.level),this.terminate=this.d.terminate}return t.prototype.process=function(t,n){this.d.push(t,n)},t.prototype.push=function(t,n){vn.prototype.push.call(this,t,n)},t}();_e.AsyncZipDeflate=gn;var yn=function(){function t(t){this.ondata=t,this.u=[],this.d=1}return t.prototype.add=function(t){var r=this;this.ondata||I(5);try{2&this.d&&I(4+8*(1&this.d));var e=tn(t.filename),i=e.length,o=t.comment,s=o&&tn(o),a=s?s.length:0,u=i!=t.filename.length||s&&o.length!=a,h=i+hn(t.extra)+30;i>65535&&I(11),a>65535&&I(15);var f=new n(h);cn(f,0,t,e,u,-1,-1);var c=[f],l=function(){for(var t=0,n=c;t<n.length;t++)r.ondata(null,n[t],!1);c=[]},p=this.d;this.d=0;var v=this.u.length,d=J(t,{f:e,u:u,o:s,t:function(){t.terminate&&t.terminate()},r:function(){if(l(),p){var t=r.u[v+1];t?Mn(t.r):r.d=1}p=1}}),g=0;t.ondata=function(e,i,o){if(e)r.ondata(e,i,o),r.terminate();else if(g+=i.length,c.push(i),o){var s=Math.max(g,t.size)>4294967295,a=new n(s?24:16);ft(a,0,134695760),ft(a,4,t.crc),ct(a,8,g),ct(a,s?16:12,t.size),c.push(a),d.c=g,d.b=h+g+a.length,d.crc=t.crc,d.size=t.size,p&&d.r(),p=1}else p&&l()},this.u.push(d)}catch(t){this.ondata(t,null,null)}},t.prototype.end=function(){var t=this;2&this.d?this.ondata(I(4+8*(1&this.d),0,1),null,null):(this.d?this.e():this.u.push({r:function(){1&t.d&&(t.u.splice(-1,1),t.e())},t:function(){}}),this.d=3)},t.prototype.e=function(){for(var t=0,r=0,e=0,i=0,o=0,s=this.u;o<s.length;o++)e+=46+(f=s[o]).f.length+hn(f.extra)+fn(f.size,f.c,i)+(f.o?f.o.length:0),i+=f.b;for(var a=new n(e+ln(this.u.length,i)),u=0,h=this.u;u<h.length;u++){var f;t=cn(a,t,f=h[u],f.f,f.u,f.c,r,f.o),r+=f.b}pn(a,t,i,this.u.length,e,r),this.ondata(null,a,!0),this.d=2},t.prototype.terminate=function(){for(var t=0,n=this.u;t<n.length;t++)n[t].t();this.d=2},t}();function mn(t,r,e){e||(e=r,r={}),"function"!=typeof e&&I(7);var i=Object.create(null);Jt(t,"",i,r);var o=Object.keys(i),s=o.length,a=0,u=0,h=s,f=Array(s),c=[],l=function(){for(var t=0;t<c.length;++t)c[t]()},p=function(t,n){Mn(function(){e(t,n)})};Mn(function(){p=e});var v=function(){for(var t=new n(u+ln(h,a)),r=a,e=u-a,i=0;i<h;++i){var o=f[i];try{t.set(o.c,cn(t,o.o,o,o.f,o.u,o.c.length,-1)),a=cn(t,a,o,o.f,o.u,o.c.length,o.o,o.m)}catch(t){return p(t,null)}}pn(t,a,0,f.length,e,r),p(null,t)};s||v();for(var d,g=function(t){var n=o[t],r=i[n],e=r[0],g=r[1],y=P(),m=e.length;y.p(e);var b,w=tn(n),x=w.length,z=g.comment,k=z&&tn(z),M=k?k.length:0,S=0==g.level?0:8,A=function(r,e){if(r)t=h,l(),p(r,null);else{var i=e.length;f[t]=J(g,{size:m,crc:y.d(),c:e,f:w,m:k,u:x!=n.length||k&&z.length!=M,o:a,compression:S});var o=30+x+b+fn(m,i,-1)+i;u+=o+46+x+b+fn(m,i,a)+M,a+=o,--s||v()}};try{b=hn(g.extra),x>65535&&I(11),M>65535&&I(15),S?m<16e4?Mn(function(){try{A(null,zt(e,g))}catch(t){A(t,null)}}):c.push(xt(e,g,A)):A(null,e)}catch(t){A(t,null)}d=t},y=0;y<h;++y)g(y),y=d;return l}function bn(t,r){r||(r={});var e=Object.create(null),i=[];Jt(t,"",e,r);var o=0,s=0;for(var a in e){var u=e[a],h=u[0],f=u[1],c=0==f.level?0:8,l=(S=tn(a)).length,p=f.comment,v=p&&tn(p),d=v?v.length:0,g=hn(f.extra);l>65535&&I(11),d>65535&&I(15);var y=c?zt(h,f):h,m=y.length,b=P();b.p(h),i.push(J(f,{size:h.length,crc:b.d(),c:y,f:S,m:v,u:l!=a.length||v&&p.length!=d,o:o,compression:c}));var w=30+l+g+fn(h.length,m,-1)+m;s+=w+46+l+g+fn(h.length,m,o)+d,o+=w}for(var x=new n(s+ln(i.length,o)),z=o,k=s-o,M=0;M<i.length;++M){var S;x.set((S=i[M]).c,cn(x,S.o,S,S.f,S.u,S.c.length,-1)),o=cn(x,o,S,S.f,S.u,S.c.length,S.o,S.m)}return pn(x,o,0,i.length,k,z),x}_e.Zip=yn;var wn=function(){function t(){}return t.prototype.push=function(t,n){this.ondata(null,t,n)},t.compression=0,t}();_e.UnzipPassThrough=wn;var xn=function(){function t(){var t=this;this.i=new kt(function(n,r){t.ondata(null,n,r)})}return t.prototype.push=function(t,n){try{this.i.push(t,n)}catch(t){this.ondata(t,null,null)}},t.compression=8,t}();_e.UnzipInflate=xn;var zn=function(){function t(t,n){var r=this;n<32e4?this.i=new kt(function(t,n){r.ondata(null,t,n)}):(this.i=new Mt(function(t,n,e){r.ondata(t,n,e)}),this.terminate=this.i.terminate)}return t.prototype.push=function(t,n){this.i.terminate&&(t=C(t,0));try{this.i.push(t,n)}catch(t){this.ondata(t,null,null)}},t.compression=8,t}();_e.AsyncUnzipInflate=zn;var kn=function(){function t(t){this.onfile=t,this.k=[[]],this.o={0:wn},this.c=0,this.p=B}return t.prototype.push=function(t,r){var e=this;for(this.onfile||I(5),this.p||I(4);;)if(this.c>0){var i=Math.min(this.c,t.length),o=t.subarray(0,i);if(this.c-=i,this.d?this.d.push(o,!this.c):this.k[0].push(o),!(t=t.subarray(i)).length)break}else{var s=0,a=0,u=void 0,h=void 0;this.p.length?t.length?((h=new n(this.p.length+t.length)).set(this.p),h.set(t,this.p.length)):h=this.p:h=t;for(var f=h.length,c=this.c,l=c&&this.d,p=function(){var t=ut(h,a);if(67324752==t){s=1,u=a,v.d=null,v.c=0;var n=at(h,a+6),r=at(h,a+8),i=2048&n,o=8&n,l=at(h,a+26),p=at(h,a+28);if(f>a+30+l+p){var d=[];v.k[1]=v.k[0],v.k[0]=d,s=2;var g,y=sn(ut(h,a+10)),m=ut(h,a+18),b=ut(h,a+22),w=on(h.subarray(a+30,a+=30+l),i,v.filenameDecoder),x=un(h,a,p,m,b,0),z=x[0],k=x[1];o&&(z=-1-x[3]),a+=p,v.c=z;var M={name:w,compression:r,mtime:y,start:function(){if(M.ondata||I(5),z){var t=e.o[r];t||M.ondata(I(14,"unknown compression type "+r,1),null,null),(g=z<0?new t(w):new t(w,z,k)).ondata=function(t,n,r){M.ondata(t,n,r)};for(var n=0,i=d;n<i.length;n++)g.push(i[n],!1);e.k[0]==d&&e.c?e.d=g:g.push(B,!0)}else M.ondata(null,B,!0)},terminate:function(){g&&g.terminate&&g.terminate()}};z>=0&&(M.size=z,M.originalSize=k),v.onfile(M)}return"break"}if(c){if(134695760==t)return u=a+=12+(-2==c&&8),s=3,v.c=0,"break";if(33639248==t)return u=a,s=3,v.c=0,"break"}},v=this;a<f-4&&"break"!==p();++a);if(this.p=B,c<0){var d=h.subarray(0,s?u-12-(-2==c&&8)-(134695760==ut(h,u-16)&&4):a);l?l.push(d,!!s):this.k[+(2==s)].push(d)}if(t=h.subarray(a),s<2){this.p=t;break}}r&&(this.c&&I(13),this.p=null)},t.prototype.register=function(t){this.o[t.compression]=t},t}();_e.Unzip=kn;var Mn="function"==typeof queueMicrotask?queueMicrotask:"function"==typeof setTimeout?setTimeout:function(t){t()};function Sn(t,r,e){e||(e=r,r={}),"function"!=typeof e&&I(7);var i=[],o=function(){for(var t=0;t<i.length;++t)i[t]()},s=Object.create(null),a=function(t,n){Mn(function(){e(t,n)})};Mn(function(){a=e});for(var u=t.length,h=u-22;101010256!=ut(t,h);--h)if(h<0||u-h>65558)return a(I(13,0,1),null),o;var f=at(t,h+8),c=ut(t,h+16);if(117853008==ut(t,h-20)){var l=ht(t,h-12);101075792==ut(t,l)&&(f=ut(t,l+32),c=ht(t,l+48))}if(f)for(var p,v=f,d=r&&r.filter,g=r&&r.filenameDecoder,y=function(r){var e,h=function(t,n){t?(r=v,o(),a(t,null)):(n&&(s[e]=n),--f||a(null,s))};try{var l=an(t,c,g),y=l[0],m=l[1],b=l[2],w=l[3],x=l[4],z=l[5],k=l[6],M=en(t,l[7]);e=x,((c=z)>u||M+b>u||8==y&&w>1032*b)&&I(13),!d||d({name:e,compression:y,mtime:m,attrs:k,size:b,originalSize:w})?y?8==y?w<524288||b>.8*w?Mn(function(){try{h(null,At(t.subarray(M,M+b),{out:new n(w)}))}catch(t){h(t,null)}}):i.push(St(C(t,M,M+b),{size:w,consume:!0},h)):I(14,"unknown compression type "+y):h(null,C(t,M,M+b)):h(null,null)}catch(t){h(t,null)}p=r},m=0;m<v;++m)y(m),m=p;else a(null,s);return o}function An(t,r){for(var e=Object.create(null),i=t.length,o=i-22;101010256!=ut(t,o);--o)(o<0||i-o>65558)&&I(13);var s=at(t,o+8),a=ut(t,o+16);if(117853008==ut(t,o-20)){var u=ht(t,o-12);101075792==ut(t,u)&&(s=ut(t,u+32),a=ht(t,u+48))}if(!s)return e;for(var h=r&&r.filter,f=r&&r.filenameDecoder,c=0;c<s;++c){var l=an(t,a,f),p=l[0],v=l[1],d=l[2],g=l[3],y=l[4],m=l[5],b=l[6],w=en(t,l[7]);((a=m)>i||w+d>i||8==p&&g>1032*d)&&I(13),h&&!h({name:y,compression:p,mtime:v,attrs:b,size:d,originalSize:g})||(p?8==p?e[y]=At(t.subarray(w,w+d),{out:new n(g)}):I(14,"unknown compression type "+p):e[y]=C(t,w,w+d))}return e}return _e});
 ;// Generate a core 3MF package. The support preview is deliberately excluded.
-self.onmessage=({data:{resources,items,description}})=>{
+self.onmessage=({data:{resources,items,description,application}})=>{
   try{
     const chunks=[];
     const escape=name=>name.replace(/[&<>"\x00-\x1f]/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch]||' '));
@@ -1730,7 +1778,7 @@ self.onmessage=({data:{resources,items,description}})=>{
         block='';
       }
     }
-    write('<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Application">Quality workspace P1S</metadata><metadata name="Description">'+escape(description)+'</metadata><resources>');
+    write('<?xml version="1.0" encoding="UTF-8"?><model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"><metadata name="Application">'+escape(application)+'</metadata><metadata name="Description">'+escape(description)+'</metadata><resources>');
     resources.forEach(({positions,index,reverse,meshes,name},i)=>{
       if(meshes){
         write('<object id="'+(i+1)+'" name="'+escape(name)+'"><components>');
@@ -3541,7 +3589,7 @@ function present(parts,name,unit,sample=false){
   const box=new THREE.Box3().setFromObject(next),size=box.getSize(new THREE.Vector3());
   if(!size.length()||!Number.isFinite(size.length()))throw Error('Empty model');
   next.position.copy(box.getCenter(new THREE.Vector3())).negate();
-  if(!sample&&batchSize>1){
+  if(!sample&&(batchSize>1||newPlateImport)){
     pendingItems.push(...plateItems(next,name,unit));
     return;
   }
@@ -3698,12 +3746,13 @@ let queue=[],pendingItems=[],skipped=[],batchSize=0,currentFile='';
 function cancelBatch(){
   stop();
   for(const item of pendingItems)dispose(item.source);
-  pendingItems=[];queue=[];skipped=[];batchSize=0;
+  pendingItems=[];queue=[];skipped=[];batchSize=0;newPlateImport=false;
 }
 $('cancel').onclick=cancelBatch;
-function loadFiles(files){
+function loadFiles(files,newPlate=false){
   if(!files.length)return;
   cancelBatch();
+  newPlateImport=newPlate;
   queue=Array.from(files);
   batchSize=queue.length;
   $('status').textContent='';
@@ -3715,9 +3764,11 @@ function loaded(){
   batchSize=0;
   if(pendingItems.length){
     if(!printing)enterPrint();
-    addPlateItems(pendingItems);
+    if(newPlateImport)createPrintPlate(pendingItems);
+    else addPlateItems(pendingItems);
     pendingItems=[];
   }
+  newPlateImport=false;
   if(skipped.length)$('status').textContent='Skipped '+skipped.join(', ')+'. Use STEP, STP, STL or 3MF with printable meshes.';
 }
 function failed(){
@@ -3741,7 +3792,7 @@ async function load(file){
     if(/\.3mf$/i.test(file.name)){
       try{present(read3MF(buffer),file.name,'mm');}
       catch{failed();return;}
-      $('status').textContent='3MF geometry only. Print preview arranges printable objects on one P1S plate using the current settings.';
+      $('status').textContent='3MF geometry only. Print preview arranges printable objects on one plate using the current settings.';
       loaded();
       return;
     }
@@ -3822,6 +3873,7 @@ function enterPrint(){
   printing=true;
   renderer.localClippingEnabled=true;
   $('stage').classList.add('printing');
+  $('stage').classList.toggle('resin',resinMode);
   $('planner').hidden=false;
   $('sample').hidden=!components[0].sample;
   $('inspect').setAttribute('aria-pressed',false);
@@ -3839,6 +3891,7 @@ function leavePrint(){
   $('hint').textContent=free?'Drag freely · Shift + drag to roll · Right drag to pan':'Drag to rotate · Right drag to pan · Scroll to zoom';
   pause();
   printing=false;
+  $('stage').classList.remove('resin');
   machineStatus();
   renderer.localClippingEnabled=false;
   clearScene();
@@ -3908,7 +3961,7 @@ function controlsFor(item){
   action('×','Remove component',deletePart,components.length===1);
   $('parts').append(row);
 }
-function rebuild(arrange=false,resetView=false){
+function rebuild(arrange=false,resetView=false,keepPositions=false){
   clearHighlight();
   finishDrag(true);
   pause();clearScene();
@@ -3935,7 +3988,7 @@ function rebuild(arrange=false,resetView=false){
   let x=0,z=0,row=0,width=0,height=0;
   for(const {model,item} of copies){
     const size=item.size;
-    if(x&&x+size.x>256){z+=row+4;x=0;row=0;}
+    if(x&&x+size.x>bedSize.x){z+=row+4;x=0;row=0;}
     model.position.set(x+size.x/2,size.y/2,z+size.z/2);
     x+=size.x;row=Math.max(row,size.z);width=Math.max(width,x);
     height=Math.max(height,size.y);
@@ -3948,8 +4001,8 @@ function rebuild(arrange=false,resetView=false){
     if(arrange){item.pos=null;item.manual=false;}
     if(item.pos){
       for(const axis of ['x','z']){
-        const limit=Math.max(0,128-item.size[axis]/2);
-        model.position[axis]=THREE.MathUtils.clamp(item.pos[axis],-limit,limit);
+        const limit=Math.max(0,bedSize[axis]/2-item.size[axis]/2);
+        model.position[axis]=keepPositions?item.pos[axis]:THREE.MathUtils.clamp(item.pos[axis],-limit,limit);
       }
     }
     plate.add(model);
@@ -3959,15 +4012,16 @@ function rebuild(arrange=false,resetView=false){
     item.pos=item.model.position.clone();
   }
   const grid=new THREE.GridHelper(256,16,0xa9be53,0x536960);
+  grid.scale.set(bedSize.x/256,1,bedSize.z/256);
   grid.position.y=baseY-.03;
-  const bed=new THREE.Mesh(new THREE.BoxGeometry(256,2,256),new THREE.MeshStandardMaterial({color:0x243730}));
+  const bed=new THREE.Mesh(new THREE.BoxGeometry(bedSize.x,2,bedSize.z),new THREE.MeshStandardMaterial({color:0x243730}));
   bed.position.y=baseY-1.1;
   bed.userData.bed=true;
   plate.add(grid,bed);
   pivot.add(plate);
   plate.userData={width,depth,height};
   const previous=radius;
-  radius=Math.hypot(Math.max(256,width),Math.max(256,depth),height+3)/2;
+  radius=Math.hypot(Math.max(bedSize.x,width),Math.max(bedSize.z,depth),height+3)/2;
   if(!components.includes(selected))selected=components[0];
   setPrepare(true);
   estimate();
@@ -3981,6 +4035,8 @@ function durationMinutes(volume,height,travel,h){
 }
 function durationLabel(mins){return Math.floor(mins/60)+'h '+mins%60+'m';}
 function estimate(){
+  updatePlateList();
+  if(resinMode)return estimateResin();
   pause();
   const {height}=plate.userData;
   const h=Number($('thickness').value);
@@ -4019,11 +4075,12 @@ function estimate(){
 function updateCut(){
   positionSupports();
   const layer=Number($('layer').value),total=Number($('layer').max);
-  const height=Math.min(plate.userData.height,layer*Number($('thickness').value));
+  const height=Math.min(plate.userData.height,layer*(resinMode?resinHeight():Number($('thickness').value)));
   cut.set(new THREE.Vector3(0,-1,0),preparing?radius*3:baseY+height+.001);
   cut.normal.applyQuaternion(pivot.quaternion);
   $('height').textContent='Layer '+layer+' / '+total+' · '+height.toFixed(2)+' mm';
-  machineStatus(layer,total);
+  if(resinMode){if(!$('preview-panel').hidden)drawSlice(layer);}
+  else machineStatus(layer,total);
 }
 function pause(){
   cancelAnimationFrame(animation);animation=0;
@@ -4053,7 +4110,7 @@ $('settings').oninput=e=>{
 };
 
 function outside(item,p){
-  return Math.abs(p.x)+item.size.x/2>128.0005||Math.abs(p.z)+item.size.z/2>128.0005;
+  return Math.abs(p.x)+item.size.x/2>bedSize.x/2+.0005||Math.abs(p.z)+item.size.z/2 >bedSize.z/2+.0005;
 }
 function overlaps(item,p){
   return components.some(c=>c!==item&&c.pos&&
@@ -4063,7 +4120,7 @@ function overlaps(item,p){
 function findSpace(item){
   const p=item.model.position;
   if(!outside(item,p)&&!overlaps(item,p))return;
-  const xs=[-126+item.size.x/2],zs=[-126+item.size.z/2];
+  const xs=[2-bedSize.x/2+item.size.x/2],zs=[2-bedSize.z/2+item.size.z/2];
   for(const c of components)if(c.pos){
     xs.push(c.pos.x+(c.size.x+item.size.x)/2+4);
     zs.push(c.pos.z+(c.size.z+item.size.z)/2+4);
@@ -4089,8 +4146,8 @@ function deletePart(){
   rebuild();
 }
 function showPosition(p){
-  $('plate-x').value=(128+p.x).toFixed(2);
-  $('plate-y').value=(128-p.z).toFixed(2);
+  $('plate-x').value=(bedSize.x/2+p.x).toFixed(2);
+  $('plate-y').value=(bedSize.z/2-p.z).toFixed(2);
   showSize();
 }
 function selectPart(item){
@@ -4124,7 +4181,10 @@ function setPrepare(value,settings=false){
   if(sizing||laying)toolHint();
 }
 $('prepare').onclick=()=>setPrepare(true);
-$('preview').onclick=()=>setPrepare(false);
+$('preview').onclick=()=>{
+  if(resinMode&&$('preview-panel').hidden)$('layer').value=1;
+  setPrepare(false);
+};
 $('configure').onclick=()=>setPrepare(false,true);
 $('move').onclick=()=>rotationMode(false);
 $('turn').onclick=()=>rotationMode(!rotating);
@@ -4149,8 +4209,8 @@ function commitPosition(item,p){
 for(const id of ['plate-x','plate-y'])$(id).onchange=()=>{
   if(!$(id).value){showPosition(selected.pos);return;}
   const p=selected.pos.clone();
-  if(id==='plate-x')p.x=Number($('plate-x').value)-128;
-  else p.z=128-Number($('plate-y').value);
+  if(id==='plate-x')p.x=Number($('plate-x').value)-bedSize.x/2;
+  else p.z=bedSize.z/2-Number($('plate-y').value);
   commitPosition(selected,p);
 };
 function pointerRay(e){
@@ -4635,7 +4695,10 @@ function read3MF(buffer){
     parts.push({geometry,build});
   }
   const root=model(main);
-  const fromPlate=children(root.root,'metadata').some(m=>m.getAttribute('name')==='Application'&&m.textContent==='Quality workspace P1S');
+  const app=children(root.root,'metadata').find(m=>m.getAttribute('name')==='Application')?.textContent;
+  const dims=app?.match(/^Quality workspace MSLA ([\d.]+) ([\d.]+)$/);
+  const fromPlate=app==='Quality workspace P1S'?[256,256]:
+    dims&&[+dims[1],+dims[2]].every(n=>n>=1&&n<=1000)?[+dims[1],+dims[2]]:null;
   for(const ref of children(child(root.root,'build'),'item')){
     if(['0','false'].includes(ref.getAttribute('printable')))continue;
     resolve(ref,root,new THREE.Matrix4().makeScale(root.unit,root.unit,root.unit),{fromPlate});
@@ -4659,7 +4722,7 @@ function plateItems(source,name,unit,sample=false){
     const item=component(obj,build.name||(groups.size===1?name:name+' · '+(i+1)),unit);
     if(build.fromPlate){
       item.manual=true;
-      item.pos=new THREE.Vector3(-obj.position.x-128,0,128+obj.position.y);
+      item.pos=new THREE.Vector3(-obj.position.x-build.fromPlate[0]/2,0,build.fromPlate[1]/2+obj.position.y);
     }
     return item;
   });
@@ -4731,7 +4794,7 @@ function machineStatus(layer,total){
 
 // Convert viewer Y-up to plate X/right, Y/back, Z/up, independently of the camera.
 function plateDocument(){
-  const transform=new THREE.Matrix4().set(1,0,0,128,0,0,-1,128,0,1,0,-baseY,0,0,0,1);
+  const transform=new THREE.Matrix4().set(1,0,0,bedSize.x/2,0,0,-1,bedSize.z/2,0,1,0,-baseY,0,0,0,1);
   const resources=[],ids=new Map(),items=[];
   for(const item of components){
     let meshes=ids.get(item.source);
@@ -4753,8 +4816,9 @@ function plateDocument(){
     const matrix=transform.clone().multiply(model.matrix).multiply(first.matrix);
     items.push({id,transform:matrix.elements.filter((_,i)=>i%4!==3).map(x=>Number(x.toPrecision(12))).join(' ')});
   }
-  const description=`${$('walls').value} wall loops, ${$('infill').value}% ${$('infill-pattern').value} infill`;
-  return {resources,items,description};
+  const description=resinMode?'MSLA geometry only. Slice in printer software.':`${$('walls').value} wall loops, ${$('infill').value}% ${$('infill-pattern').value} infill`;
+  const application=resinMode?'Quality workspace MSLA '+bedSize.x+' '+bedSize.z:'Quality workspace P1S';
+  return {resources,items,description,application};
 }
 function makeArchive(documentData){
   return new Promise((resolve,reject)=>{
@@ -4780,7 +4844,7 @@ $('export-plate').onclick=async()=>{
     const bytes=await makeArchive(plateDocument());
     const link=document.createElement('a');
     link.href=URL.createObjectURL(new Blob([bytes],{type:'model/3mf'}));
-    link.download='P1S-plate.3mf';
+    link.download=resinMode?'Resin-plate.3mf':'P1S-plate.3mf';
     link.click();
     setTimeout(()=>URL.revokeObjectURL(link.href),30000);
     $('status').textContent='3MF export includes positioned parts. Set supports and print settings in your slicer.';
@@ -4932,33 +4996,67 @@ function showAngles(target,results){
 let quotation=null;
 const moneyText=n=>n.toLocaleString('vi-VN',{maximumFractionDigits:8})+' ₫';
 const gramsText=n=>n.toLocaleString('vi-VN',{minimumFractionDigits:2,maximumFractionDigits:2});
-const quoteColumns=['STT','Hình 3D','Tên mẫu in','Nhựa','Khối lượng (g)','Đơn giá (₫/g)','Thành tiền (₫)'];
+const quoteColumns=['STT','Hình 3D','Tên mẫu in','Nhựa','Số lượng','Khối lượng (g)','Đơn giá (₫/g)','Thành tiền (₫)'];
 const quoteFoot='Khối lượng mỗi dòng tính cho toàn bộ số lượng, gồm support khi bật. Ảnh minh họa, kích thước theo hướng in.';
 const roundNote='Khối lượng làm tròn đến 0,01 g, tiền làm tròn đến đồng. Chênh lệch làm tròn được phân bổ giữa các dòng.';
 function quoteData(){
-  const material=$('material').value,price=$('price').valueAsNumber;
+  const bill=resinMode?resinBill:null;
+  const material=bill?resinType.value:$('material').value,price=bill?bill.price:$('price').valueAsNumber;
   const density=Number($('density').value);
   const fill=$('auto-support').checked?Number($('support-fill').value)/100:0;
-  let running=0,cents=0,amount=0;
   const groups=new Map();
   for(const item of components){
     const key=JSON.stringify([item.source.uuid,item.up,item.rotation.toArray(),item.scale,item.stretch.toArray()]);
     if(!groups.has(key))groups.set(key,{item,portraits:[]});
     groups.get(key).portraits.push(item.portrait);
   }
-  // Differences of rounded running totals keep the quote and plate totals identical.
-  const rows=Array.from(groups.values(),({item,portraits},i)=>{
+  const rows=Array.from(groups.values(),({item,portraits})=>{
     const qty=portraits.length;
-    running+=qty*(item.partVolume+fill*(item.supportEnvelope||0))*density/1000;
-    const grams=Number((i===groups.size-1?plateGrams:running).toFixed(2));
-    const nextCents=Math.round(grams*100),nextAmount=Math.round(grams*price);
+    const unitGrams=bill?item.partVolume*bill.factor*bill.density/1000:
+      (item.partVolume+fill*(item.supportEnvelope||0))*density/1000;
     const dims=[item.size.x,item.size.z,item.size.y].map(d=>d.toLocaleString('vi-VN',{maximumFractionDigits:2})).join(' × ')+' mm';
-    const row={name:item.name,source:item.source,portraits,printRotation:orientation(item),qty,dims,grams:(nextCents-cents)/100,amount:nextAmount-amount};
-    cents=nextCents;amount=nextAmount;
-    return row;
+    return {name:item.name,source:item.source,portraits,printRotation:orientation(item),qty,plateQty:qty,dims,unitGrams};
   });
   const date=new Date().toLocaleDateString('en-GB');
-  return {date,material,price,rows,count:components.length,grams:cents/100,amount,filename:'Bao-gia-in-3D-'+material+'-'+date.split('/').reverse().join('-')};
+  const machine=bill?'Resin MSLA':'Bambu Lab P1S';
+  const columns=quoteColumns;
+  const foot=bill?bill.layers+' lớp × '+resinHeight()+' mm · '+durationLabel(Math.ceil(bill.seconds/60))+' · Máy '+moneyText(readResin('rate'))+'/giờ · '+moneyText(price)+'/g':quoteFoot;
+  const note=bill?'Ước tính theo thể tích mẫu, cộng '+readResin('extra')+'% support/đế, sau đó cộng '+readResin('loss')+'% hao hụt.':roundNote;
+  const data={date,material,price,rows,machine,columns,foot,note,plateFees:bill?.fees||[],plateGrams,
+    filename:'Bao-gia-in-3D-'+(bill?'Resin-':'')+material+'-'+date.split('/').reverse().join('-')};
+  calculateQuote(data);
+  return data;
+}
+function calculateQuote(data){
+  if(data.sections){
+    for(const section of data.sections)calculateQuote(section);
+    data.count=data.sections.reduce((n,q)=>n+q.count,0);
+    data.grams=data.sections.reduce((n,q)=>n+Math.round(q.grams*100),0)/100;
+    data.amount=data.sections.reduce((n,q)=>n+q.amount,0);
+    const fees=new Map();
+    for(const section of data.sections){
+      for(const [label,fee] of section.fees)fees.set(label,(fees.get(label)||0)+fee);
+    }
+    data.fees=[...fees];
+    return;
+  }
+  const original=data.rows.every(row=>row.qty===row.plateQty);
+  let running=0,cents=0,amount=0,count=0;
+  // Round only after multiplying the unrounded unit mass by the order quantity.
+  for(const row of data.rows){
+    count+=row.qty;
+    running+=row.unitGrams*row.qty;
+    const grams=Number((original&&row===data.rows.at(-1)?data.plateGrams:running).toFixed(2));
+    const nextCents=Math.round(grams*100),nextAmount=Math.round(grams*data.price);
+    row.grams=(nextCents-cents)/100;
+    row.amount=nextAmount-amount;
+    cents=nextCents;amount=nextAmount;
+  }
+  data.count=count;
+  data.grams=cents/100;
+  data.batches=data.batchOverride??Math.max(...data.rows.map(row=>Math.ceil(row.qty/row.plateQty)));
+  data.fees=data.plateFees.filter(([,fee])=>fee>0).map(([label,fee])=>[label,fee*data.batches]);
+  data.amount=amount+data.fees.reduce((sum,[,fee])=>sum+fee,0);
 }
 function quoteElement(parent,tag,text){
   const el=document.createElement(tag);
@@ -4973,9 +5071,28 @@ function showQuote(data){
   title.className='quote-heading';
   quoteElement(title,'h1','BÁO GIÁ IN 3D');
   quoteElement(title,'span','Ngày '+data.date);
-  quoteElement(sheet,'p','Bambu Lab P1S  ·  '+data.material+'  ·  '+data.count+' mẫu in');
+  const summary=quoteElement(sheet,'p');
+  const sections=data.sections||[data],batchFields=new Map();
+  let settings;
+  for(const section of sections){
+    if(!section.plateFees.some(([,fee])=>fee>0))continue;
+    if(!settings){
+      settings=document.createElement('details');
+      settings.className='quote-fee-settings';
+      quoteElement(settings,'summary','Tùy chỉnh phí Resin');
+      sheet.before(settings);
+    }
+    const options=quoteElement(settings,'div');
+    options.className='quote-batches';
+    const prefix=section.label?section.label+' · ':'';
+    const batches=quoteElement(quoteElement(options,'label',prefix+'Số bàn tính phí '),'input');
+    batchFields.set(section,batches);
+    Object.assign(batches,{type:'number',min:1,step:1});
+    batches.oninput=refresh;
+    quoteElement(options,'span','Để trống để ước tính theo bố trí của bàn này.');
+  }
   const table=quoteElement(sheet,'table'),head=table.createTHead().insertRow();
-  for(const heading of quoteColumns)quoteElement(head,'th',heading);
+  for(const heading of data.columns)quoteElement(head,'th',heading);
   const body=table.createTBody();
   data.rows.forEach((row,i)=>{
     const tr=body.insertRow();
@@ -4987,18 +5104,54 @@ function showQuote(data){
     img.alt=row.name;img.src=row.image;
     quoteElement(edit,'span','Chỉnh góc');
     edit.onclick=()=>editQuotePicture(row,img);
-    for(const value of [row.name,data.material,gramsText(row.grams),moneyText(data.price),moneyText(row.amount)])tr.insertCell().textContent=value;
-    quoteElement(tr.cells[2],'small','SL: '+row.qty+' · '+row.dims);
+    tr.insertCell().textContent=row.name;
+    quoteElement(tr.cells[2],'small',row.dims);
+    tr.insertCell().textContent=row.material??data.material;
+    const input=quoteElement(tr.insertCell(),'input');
+    Object.assign(input,{className:'quote-qty',type:'number',min:1,step:1,required:true,value:row.qty});
+    input.setAttribute('aria-label','Số lượng '+row.name);
+    input.oninput=refresh;
+    tr.insertCell();
+    tr.insertCell().textContent=moneyText(row.price??data.price);
+    tr.insertCell();
+  });
+  const feeRows=data.fees.map(()=>{
+    const tr=body.insertRow();
+    tr.insertCell().colSpan=7;
+    tr.insertCell();
+    return tr;
   });
   const total=table.createTBody().insertRow();
   total.className='grand';
   total.insertCell().colSpan=4;
   total.cells[0].textContent='TỔNG CỘNG';
-  total.insertCell().textContent=gramsText(data.grams);
-  total.insertCell();
-  total.insertCell().textContent=moneyText(data.amount);
-  quoteElement(sheet,'p',quoteFoot);
-  quoteElement(sheet,'p',roundNote);
+  for(let i=0;i<4;i++)total.insertCell();
+  for(const text of new Set(sections.flatMap(q=>[q.foot,q.note])))quoteElement(sheet,'p',text);
+  const quantities=Array.from(sheet.querySelectorAll('.quote-qty'));
+  function refresh(){
+    const invalid=Array.from($('quote-view').querySelectorAll('input')).some(input=>
+      !input.validity.valid||(input.value!==''&&!Number.isSafeInteger(input.valueAsNumber)));
+    $('quote-excel').disabled=$('quote-print').disabled=invalid;
+    $('quote-message').textContent=invalid?'Vui lòng nhập số nguyên từ 1 trở lên.':'';
+    if(invalid)return;
+    data.rows.forEach((row,i)=>row.qty=quantities[i].valueAsNumber);
+    for(const [section,input] of batchFields)section.batchOverride=input.value?input.valueAsNumber:null;
+    calculateQuote(data);
+    for(const [section,input] of batchFields)input.placeholder=section.batches;
+    summary.textContent=data.machine+'  ·  '+data.material+'  ·  '+data.count+' mẫu in';
+    data.rows.forEach((row,i)=>{
+      body.rows[i].cells[5].textContent=gramsText(row.grams);
+      body.rows[i].cells[7].textContent=moneyText(row.amount);
+    });
+    data.fees.forEach(([label,fee],i)=>{
+      feeRows[i].cells[0].textContent=label;
+      feeRows[i].cells[1].textContent=moneyText(fee);
+    });
+    total.cells[1].textContent=data.count;
+    total.cells[2].textContent=gramsText(data.grams);
+    total.cells[4].textContent=moneyText(data.amount);
+  }
+  refresh();
 }
 function loadExcel(){
   if(!window.ExcelJS){
@@ -5014,45 +5167,60 @@ async function quoteWorkbook(data){
   const ws=book.addWorksheet('Báo giá',{views:[{showGridLines:false,state:'frozen',ySplit:4}],
     pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,printTitlesRow:'1:4',
       margins:{top:.4,bottom:.4,left:.3,right:.3,header:.15,footer:.15}}});
-  ws.columns=[7,20,32,10,16,17,20].map(width=>({width}));
+  ws.columns=[7,20,28,12,11,16,17,20].map(width=>({width}));
   function style(cell,bg,fg,bold=false,size=11,align='center'){
     cell.font={name:'Calibri',size,bold,color:{argb:'FF'+fg}};
     cell.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF'+bg}};
     cell.alignment={vertical:'middle',horizontal:align,wrapText:true,indent:align==='center'?0:1};
   }
   function banner(n,text,height,bg,fg,size,bold){
-    ws.mergeCells(n,1,n,7);
+    ws.mergeCells(n,1,n,8);
     const c=ws.getCell(n,1);
     c.value=text;style(c,bg,fg,bold,size,'left');ws.getRow(n).height=height;
   }
   banner(1,'BÁO GIÁ IN 3D',38,'172520','FFFFFF',20,true);
-  banner(2,'Bambu Lab P1S    /    '+data.material+'    /    '+data.count+' mẫu in    /    Ngày '+data.date,24,'D7ED00','172520',11,true);
+  banner(2,data.machine+'    /    '+data.material+'    /    '+data.count+' mẫu in    /    Ngày '+data.date,24,'D7ED00','172520',11,true);
   ws.getRow(3).height=6;
   const header=ws.getRow(4);
-  header.values=quoteColumns;header.height=36;
+  header.values=data.columns;header.height=36;
   header.eachCell(c=>style(c,'28433B','FFFFFF',true));
   const imageIds=new Map();
-  const last=data.rows.length+5;
+  const last=data.rows.length+5+data.fees.length;
+  let start=5;
   data.rows.forEach((line,i)=>{
     const n=i+5,row=ws.getRow(n);
-    const formula='ROUND(SUM(E$5:E'+n+')*F'+n+',0)'+(i?'-ROUND(SUM(E$5:E'+(n-1)+')*F'+n+',0)':'');
-    row.values=[i+1,'',line.name+'\nSL: '+line.qty+'\n'+line.dims,data.material,line.grams,data.price,{formula,result:line.amount}];
-    row.height=Math.max(91,(Math.ceil(line.name.length/24)+3)*16);
-    row.eachCell((c,k)=>style(c,i%2?'F1F5F4':'FFFFFF','172520',k===7,11,k===3?'left':k>4?'right':'center'));
-    row.getCell(5).numFmt='#,##0.00';
-    row.getCell(6).numFmt=Number.isInteger(data.price)?'#,##0':'#,##0.00######';
-    row.getCell(7).numFmt='#,##0';
+    if(i&&line.label!==data.rows[i-1].label)start=n;
+    const price=line.price??data.price;
+    const formula='ROUND(SUM(F$'+start+':F'+n+')*G'+n+',0)'+(n>start?'-ROUND(SUM(F$'+start+':F'+(n-1)+')*G'+n+',0)':'');
+    const name=line.name+'\n'+line.dims;
+    row.values=[i+1,'',name,line.material??data.material,line.qty,line.grams,price,{formula,result:line.amount}];
+    row.height=Math.max(91,(Math.ceil(line.name.length/24)+4)*16);
+    row.eachCell((c,k)=>style(c,i%2?'F1F5F4':'FFFFFF','172520',k===8,11,k===3?'left':k>4?'right':'center'));
+    row.getCell(6).numFmt='#,##0.00';
+    row.getCell(7).numFmt=Number.isInteger(price)?'#,##0':'#,##0.00######';
+    row.getCell(8).numFmt='#,##0';
     if(!imageIds.has(line.image))imageIds.set(line.image,book.addImage({base64:line.image,extension:'png'}));
     ws.addImage(imageIds.get(line.image),{tl:{col:1.1,row:n-1+.05},ext:{width:108,height:108},editAs:'oneCell'});
   });
+  data.fees.forEach(([label,fee],i)=>{
+    const n=data.rows.length+5+i,row=ws.getRow(n);
+    ws.mergeCells(n,1,n,7);
+    row.height=24;
+    row.getCell(1).value=label;
+    row.getCell(8).value=fee;
+    row.getCell(8).numFmt='#,##0';
+    for(const col of [1,8])style(row.getCell(col),'F1F5F4','172520',false,11,'right');
+  });
   const total=ws.getRow(last);
   total.height=34;
-  total.values=['TỔNG CỘNG','','','',{formula:'SUM(E5:E'+(last-1)+')',result:data.grams},'',{formula:'SUM(G5:G'+(last-1)+')',result:data.amount}];
+  total.values=['TỔNG CỘNG','','','',{formula:'SUM(E5:E'+(4+data.rows.length)+')',result:data.count},{formula:'SUM(F5:F'+(4+data.rows.length)+')',result:data.grams},'',{formula:'SUM(H5:H'+(last-1)+')',result:data.amount}];
   ws.mergeCells(last,1,last,4);
   total.eachCell((c,k)=>style(c,'D7ED00','172520',true,12,k===1?'left':'right'));
-  total.getCell(5).numFmt='#,##0.00';total.getCell(7).numFmt='#,##0" ₫"';
-  banner(last+1,quoteFoot,25,'FFFFFF','53665E',10,false);
-  banner(last+2,roundNote,25,'FFFFFF','53665E',10,false);
+  total.getCell(6).numFmt='#,##0.00';total.getCell(8).numFmt='#,##0" ₫"';
+  let footer=last;
+  for(const text of new Set((data.sections||[data]).flatMap(q=>[q.foot,q.note]))){
+    banner(++footer,text,32,'FFFFFF','53665E',10,false);
+  }
   return book.xlsx.writeBuffer();
 }
 $('quote-open').onclick=async()=>{
@@ -5061,7 +5229,7 @@ $('quote-open').onclick=async()=>{
     note('Kiểm tra cảnh báo trên bàn in trước khi xuất báo giá.');
     return;
   }
-  if(!$('price').value||!$('price').checkValidity()){
+  if(!resinMode&&(!$('price').value||!$('price').checkValidity())){
     $('configure').click();
     $('price').focus();
     $('price').setCustomValidity('Nhập đơn giá cho '+$('material').value+' (₫/g) để xuất báo giá.');
@@ -5070,7 +5238,8 @@ $('quote-open').onclick=async()=>{
     return;
   }
   pause();
-  const data=quotation=quoteData();
+  const data=quotation=orderQuote();
+  if(!data)return;
   $('quote-excel').disabled=$('quote-print').disabled=true;
   $('quote-view').replaceChildren();
   $('quote-message').textContent='Đang chuẩn bị báo giá…';
@@ -5115,6 +5284,7 @@ window.addEventListener('beforeprint',()=>{
   if(!sheet||$('print-quote'))return;
   const paper=sheet.cloneNode(true);
   for(const edit of paper.querySelectorAll('.edit-photo'))edit.replaceWith(edit.querySelector('img'));
+  paper.querySelectorAll('.quote-qty').forEach((input,i)=>input.replaceWith(String(quotation.rows[i].qty)));
   paper.id='print-quote';paper.lang='vi';
   document.body.append(paper);
 });
@@ -5123,10 +5293,11 @@ window.addEventListener('afterprint',()=>$('print-quote')?.remove());
 // Quote previews and both exports use the same independent camera and image.
 let photoStudio=null,photoEdit=null,photoDrag=null;
 const photoDirections={iso:[1,.78,1.32],front:[0,0,1],back:[0,0,-1],left:[-1,0,0],right:[1,0,0],top:[0,1,0],bottom:[0,-1,0]};
-function photoPose(view){
+function photoPose(view,fromCad=true){
   const eye=new THREE.Vector3(...photoDirections[view]);
   const up=Math.abs(eye.y)===1?new THREE.Vector3(0,0,-eye.y):new THREE.Vector3(0,1,0);
-  return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(eye,new THREE.Vector3(),up)).invert();
+  const pose=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(eye,new THREE.Vector3(),up)).invert();
+  return fromCad?pose.multiply(cadToScene):pose;
 }
 function createPhotoStudio(){
   const renderer=new THREE.WebGLRenderer({antialias:true});
@@ -5268,7 +5439,7 @@ $('photo-zoom').oninput=e=>setPhotoZoom(e.target.value);
 $('photo-fit').onclick=()=>{setPhotoZoom(100);framePhoto();};
 for(const b of document.querySelectorAll('[data-photo]'))b.onclick=()=>{
   const view=b.dataset.photo;
-  const pose=view==='plate'?photoPose('iso').multiply(photoEdit.row.printRotation):photoPose(view);
+  const pose=view==='plate'?photoPose('iso',false).multiply(photoEdit.row.printRotation):photoPose(view);
   photoStudio.model.quaternion.copy(pose);
   setPhotoZoom(100);framePhoto();
 };
@@ -5289,5 +5460,275 @@ $('photo-editor').onclose=()=>{
   photoDrag=photoEdit=null;
   if(photoStudio)clearPhotoModel();
 };
-</script>
+
+// Renderer coordinates: X right, -Z back, Y height. Profiles use millimetres.
+const fdmBed={x:256,z:256,height:256};
+let resinMode=false,bedSize=fdmBed,resinBill=null,lastSlice='';
+const resinPanel=$('resin-settings');
+const readResin=key=>$('r-'+key).valueAsNumber;
+const resinHeight=()=>Math.max(.01,readResin('layer')||.05);
+function resinFields(title,fields){
+  quoteElement(resinPanel,'h2',title);
+  const box=quoteElement(resinPanel,'div');
+  box.className='resin-fields';
+  for(const [key,label,value,min=0,max=100000000,step='any'] of fields){
+    const input=quoteElement(quoteElement(box,'label',label),'input');
+    Object.assign(input,{id:'r-'+key,type:'number',min,max,step,defaultValue:value,required:true});
+  }
+}
+resinFields('Resin & pricing · edit example values',[
+  ['price','Resin (₫/g)',4000],['density','Density (g/mL)',1.1,.1,5],
+  ['extra','Support + raft (%)',15,0,300],['loss','Loss (%)',5,0,100],
+  ['rate','Machine (₫/h)',0],['wash','Wash (₫/plate)',0],['uv','UV cure (₫/plate)',0]
+]);
+const resinType=quoteElement(resinPanel.querySelector('.resin-fields'),'select');
+resinType.setAttribute('aria-label','Resin type');
+for(const type of ['Standard','ABS-like','Tough','Flexible','Water washable','Castable'])resinType.add(new Option(type,type));
+resinType.parentNode.prepend(resinType);
+resinFields('Exposure & motion',[
+  ['layer','Layer (mm)',.05,.01,.5],['normal','Exposure (s)',2.5,.01,600],
+  ['bottom','Bottom layers',5,0,100,1],['base','Bottom exp. (s)',30,.01,600],
+  ['move','Lift + return (s)',6,0,600],['rest','Rest / layer (s)',1,0,600]
+]);
+resinFields('Build volume · mm',[
+  ['x','X · width',220,1,1000],['z','Y · depth',125,1,1000],['height','Z · height',250,1,1000]
+]);
+quoteElement(resinPanel,'p','Example values only. Enter your printer, resin and selling rates. Solid mesh volume × (1 + support/raft %) × (1 + loss %). Wash and UV are fixed fees per plate. No hollowing or support generation. Slice again in your printer software before printing.');
+function updateBed(){
+  for(const axis of ['x','z','height']){
+    const field=$('r-'+axis);
+    if(!field.checkValidity())field.value=field.defaultValue;
+  }
+  bedSize=resinMode?{x:readResin('x'),z:readResin('z'),height:readResin('height')}:fdmBed;
+  $('build-volume').textContent=resinMode?[bedSize.x,bedSize.z,bedSize.height].join(' × ')+' mm · Check rates in Settings':'256 × 256 mm · 0.4 mm nozzle · STL in mm';
+}
+function setProcess(active,restore=false){
+  if(active===resinMode&&!restore)return;
+  resinMode=active;
+  $('stage').classList.toggle('resin',active);
+  $('fdm').setAttribute('aria-pressed',!active);
+  $('resin').setAttribute('aria-pressed',active);
+  $('printer-name').textContent=active?'Resin MSLA':'Bambu Lab P1S';
+  $('mass-label').textContent=active?'Total resin':'Total filament';
+  $('support-label').textContent=active?'Extra':'Support';
+  $('preview').textContent=active?'Slice':'Preview';
+  $('resin-settings').hidden=$('resin-slice').hidden=!active;
+  $('fdm-settings').hidden=$('compare-angles').hidden=active;
+  updateBed();
+  rebuild(false,true,true);
+}
+$('fdm').onclick=()=>setProcess(false);
+$('resin').onclick=()=>setProcess(true);
+resinPanel.oninput=()=>{if(resinMode)estimate();};
+resinPanel.onchange=()=>{
+  if(!resinMode||resinPanel.querySelector('input:invalid'))return;
+  if(Object.keys(bedSize).some(k=>readResin(k)!==bedSize[k])){
+    updateBed();rebuild(false,true,true);setPrepare(false,true);
+  }
+};
+function resinLayers(){
+  const height=plate.userData.height;
+  return Math.max(1,Math.ceil(height/resinHeight()-1e-8));
+}
+function estimateResin(){
+  pause();
+  lastSlice='';
+  const layers=resinLayers(),bottom=Math.min(layers,readResin('bottom'));
+  $('layer').max=layers;
+  $('layer').value=layers;
+  let issue=resinPanel.querySelector('input:invalid')?'Check resin settings.':
+    plate.userData.height>bedSize.height+.001||components.some(c=>outside(c,c.pos))?'Outside build volume. Check Settings or Arrange.':
+    components.some(c=>overlaps(c,c.pos))?'Part bounds overlap. Move parts or Arrange.':'';
+  let solid=0;
+  for(const item of components){
+    const stats=geometryStats(item);
+    if(stats.invalid)issue='Open or inconsistent mesh. Use closed solids.';
+    item.partVolume=stats.volume*item.scale**3;
+    solid+=item.partVolume/1000;
+    item.info.textContent=[item.size.x,item.size.z,item.size.y].map(n=>+n.toFixed(2)).join(' × ')+' mm · '+(item.partVolume/1000).toFixed(2)+' mL';
+  }
+  const factor=(1+readResin('extra')/100)*(1+readResin('loss')/100);
+  const ml=solid*factor;
+  const seconds=bottom*readResin('base')+(layers-bottom)*readResin('normal')+layers*(readResin('move')+readResin('rest'));
+  const fees=[['Phí máy',Math.round(seconds*readResin('rate')/3600)],['Rửa mẫu',Math.round(readResin('wash'))],['Sấy UV',Math.round(readResin('uv'))]];
+  const price=readResin('price'),density=readResin('density'),grams=ml*density;
+  const amount=Math.round(Number(grams.toFixed(2))*price)+fees.reduce((sum,f)=>sum+f[1],0);
+  plateGrams=issue?null:grams;
+  resinBill=issue?null:{factor,ml,density,price,fees,amount,seconds,layers};
+  $('part-mass').textContent=issue?'—':solid.toFixed(2)+' mL';
+  $('support-mass').textContent=issue?'—':(ml-solid).toFixed(2)+' mL';
+  $('mass').textContent=issue?'—':ml.toFixed(2)+' mL';
+  $('time').textContent=issue?'—':durationLabel(Math.ceil(seconds/60));
+  $('estimate').classList.toggle('warn',!!issue);
+  $('estimate').textContent=issue||layers+' layers · '+plateGrams.toFixed(2)+' g · Includes support & loss allowance';
+  $('spool-result').hidden=!!issue;
+  $('spool-result').classList.remove('low');
+  $('spool-result').textContent=issue?'':'Total '+moneyText(amount)+' · '+resinType.value+' · '+moneyText(price)+'/g';
+  $('play').disabled=$('save-mask').disabled=!!issue;
+  $('export-plate').disabled=!!issue||!!$('export-plate').dataset.busy;
+  draw();
+}
+
+// Intersect triangles at mid-layer. Pair scanline crossings per mesh so
+// holes stay black and overlapping solids are combined without grey seams.
+function drawSlice(layer){
+  const h=resinHeight(),key=layer+'/'+h;
+  if(lastSlice===key)return;
+  lastSlice=key;
+  const mask=$('mask'),ctx=mask.getContext('2d');
+  const scale=1024/Math.max(bedSize.x,bedSize.z);
+  mask.width=Math.max(1,Math.round(bedSize.x*scale));
+  mask.height=Math.max(1,Math.round(bedSize.z*scale));
+  ctx.fillStyle='#000';ctx.fillRect(0,0,mask.width,mask.height);
+  if(!resinBill){$('exposure').textContent='Resolve the plate warning first.';return;}
+  const mid=((layer-1)*h+Math.min(layer*h,plate.userData.height))/2;
+  const level=baseY+mid;
+  const pixels=ctx.createImageData(mask.width,mask.height);
+  const rgba=new Uint32Array(pixels.data.buffer);
+  const sx=mask.width/bedSize.x,sy=mask.height/bedSize.z;
+  const v=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()];
+  for(const {model,size} of components){
+    if(mid>=size.y)continue;
+    model.updateMatrix();
+    for(const mesh of model.children){
+      mesh.updateMatrix();
+      const transform=model.matrix.clone().multiply(mesh.matrix);
+      const {index,attributes:{position}}=mesh.geometry;
+      const rows=Array.from({length:mask.height},()=>[]);
+      for(let i=0;i<(index?.count??position.count);i+=3){
+        for(let k=0;k<3;k++)v[k].fromBufferAttribute(position,index?index.getX(i+k):i+k).applyMatrix4(transform);
+        let x0,y0;
+        for(let k=0;k<3;k++){
+          const a=v[k],b=v[(k+1)%3];
+          if((a.y>level)===(b.y>level))continue;
+          const t=(level-a.y)/(b.y-a.y),x=a.x+t*(b.x-a.x),z=a.z+t*(b.z-a.z);
+          const px=x*sx+mask.width/2,py=z*sy+mask.height/2;
+          if(x0===undefined){x0=px;y0=py;continue;}
+          const first=Math.max(0,Math.ceil(Math.min(y0,py)-.5));
+          const end=Math.min(mask.height,Math.ceil(Math.max(y0,py)-.5));
+          for(let y=first;y<end;y++)rows[y].push(x0+(px-x0)*(y+.5-y0)/(py-y0));
+        }
+      }
+      rows.forEach((row,y)=>{
+        row.sort((a,b)=>a-b);
+        for(let i=1;i<row.length;i+=2){
+          const x1=Math.max(0,Math.ceil(row[i-1]-.5)),x2=Math.min(mask.width,Math.ceil(row[i]-.5));
+          if(x2>x1)rgba.fill(0xffffffff,y*mask.width+x1,y*mask.width+x2);
+        }
+      });
+    }
+  }
+  for(let i=3;i<pixels.data.length;i+=4)pixels.data[i]=255;
+  ctx.putImageData(pixels,0,0);
+  const bottom=layer<=readResin('bottom');
+  $('exposure').textContent=(bottom?'Bottom':'Normal')+' · '+readResin(bottom?'base':'normal')+' s · Z '+mid.toFixed(3)+' mm';
+}
+$('save-mask').onclick=()=>{
+  const link=document.createElement('a');
+  link.download='MSLA-preview-'+$('layer').value+'.png';
+  link.href=$('mask').toDataURL();
+  link.click();
+};
+
+// Only the active plate has a scene. Other plates retain source meshes and settings.
+let newPlateImport=false,activePlate=0;
+const printPlates=[{}];
+const profileFields=Array.from(document.querySelectorAll('#settings-panel input,#settings-panel select'));
+function updatePlateList(){
+  const material=resinMode?'Resin · '+resinType.value:'FDM · '+$('material').value;
+  const picker=$('plate-select');
+  printPlates[activePlate].label=material;
+  picker.replaceChildren(...printPlates.map((job,i)=>new Option('Bàn '+(i+1)+' · '+job.label,i)));
+  picker.value=activePlate;
+  $('plate-delete').disabled=printPlates.length===1;
+  $('quote-scope-label').hidden=printPlates.length===1;
+  $('quote-open').textContent=printPlates.length>1&&$('quote-scope').value==='all'?'Báo giá tổng':'Xuất báo giá';
+}
+function savePrintPlate(){
+  rotationMode(false);
+  pause();
+  const valid=plateGrams!==null&&(resinMode||($('price').value!==''&&$('price').checkValidity()));
+  Object.assign(printPlates[activePlate],{
+    items:components.slice(),selected,replaceFirst,resinMode,history:edits.slice(),cursor,
+    settings:profileFields.map(el=>el.type==='checkbox'?el.checked:el.value),
+    spools:new Map(spools),quote:valid?quoteData():null
+  });
+  clearScene();
+  for(const item of components){
+    delete item.row;delete item.info;delete item.model;
+  }
+}
+function activatePlate(index){
+  activePlate=index;
+  const job=printPlates[index];
+  components.splice(0,components.length,...job.items);
+  selected=job.selected;
+  replaceFirst=job.replaceFirst;
+  $('sample').hidden=!components[0].sample;
+  edits.splice(0,edits.length,...job.history);
+  cursor=job.cursor;
+  editButtons();
+  job.settings.forEach((value,i)=>{
+    const el=profileFields[i];
+    if(el.type==='checkbox')el.checked=value;
+    else el.value=value;
+  });
+  $('support-fill').disabled=!$('auto-support').checked;
+  spools.clear();
+  for(const [name,values] of job.spools)spools.set(name,values);
+  spoolName=$('material').value;
+  $('spool-title').textContent=spoolName+' spool';
+  // Discard stale snapshots while this plate is being edited.
+  job.quote=null;
+  job.items=null;
+  job.history=null;
+  setProcess(job.resinMode,true);
+}
+function createPrintPlate(items){
+  if(replaceFirst){addPlateItems(items);return;}
+  savePrintPlate();
+  const previous=printPlates[activePlate];
+  printPlates.push({...previous,items,selected:items[0],replaceFirst:false,history:[],cursor:-1});
+  activatePlate(printPlates.length-1);
+}
+$('plate-files').onchange=event=>{
+  loadFiles(event.target.files,true);
+  event.target.value='';
+};
+$('plate-new').onclick=()=>{if($('overlay').hidden)$('plate-files').click();};
+$('plate-select').onchange=event=>{
+  const index=Number(event.target.value);
+  if(!$('overlay').hidden||index===activePlate){event.target.value=activePlate;return;}
+  savePrintPlate();
+  activatePlate(index);
+};
+$('plate-delete').onclick=()=>{
+  if(printPlates.length<2||!$('overlay').hidden||!confirm('Xóa bàn '+(activePlate+1)+' và các mẫu trên bàn này?'))return;
+  rotationMode(false);pause();clearScene();
+  for(const source of new Set(components.map(item=>item.source)))dispose(source);
+  printPlates.splice(activePlate,1);
+  activatePlate(Math.min(activePlate,printPlates.length-1));
+};
+$('quote-scope').onchange=updatePlateList;
+
+function orderQuote(){
+  const current=quoteData();
+  if(printPlates.length===1||$('quote-scope').value==='current')return current;
+  const missing=printPlates.findIndex((job,i)=>i!==activePlate&&!job.quote);
+  if(missing>=0){
+    note('Bàn '+(missing+1)+': kiểm tra bố trí và đơn giá trước khi xuất báo giá tổng.');
+    return null;
+  }
+  const sections=printPlates.map((job,i)=>{
+    const quote=i===activePlate?current:job.quote;
+    const label='Bàn '+(i+1)+' · '+(quote.plateFees.length?'Resin':'FDM');
+    const rows=quote.rows.map(row=>({...row,label,material:quote.material,price:quote.price}));
+    return {...quote,label,rows};
+  });
+  const data={sections,rows:sections.flatMap(section=>section.rows),columns:quoteColumns,date:current.date,
+    machine:[...new Set(sections.map(q=>q.plateFees.length?'Resin':'FDM'))].join(' + '),material:[...new Set(sections.map(section=>section.material))].join(' / '),
+    filename:'Bao-gia-in-3D-Tong-hop-'+current.date.split('/').reverse().join('-')};
+  calculateQuote(data);
+  return data;
+}</script>
 </html>
